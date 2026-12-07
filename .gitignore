@@ -1,0 +1,28 @@
+# Python & Virtual Environment
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & Secrets
+.env
+.env.local
+.env.production
+
+# Private Document Storage (NEVER commit confidential files)
+private_storage/*
+!private_storage/.gitkeep
+
+# Local SQLite test/dev DBs
+*.db
+*.sqlite3
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

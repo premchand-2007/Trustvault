@@ -1,0 +1,206 @@
+/* TrustVault Cybersecurity SaaS Theme — Dark Navy, White & Security Blue */
+
+:root {
+  --tv-navy-950: #070d1a;
+  --tv-navy-900: #0b1324;
+  --tv-navy-800: #111c33;
+  --tv-navy-700: #1b2b4b;
+  --tv-blue-600: #2563eb;
+  --tv-blue-500: #3b82f6;
+  --tv-sky-400: #38bdf8;
+  --tv-emerald-500: #10b981;
+  --tv-amber-500: #f59e0b;
+  --tv-red-500: #ef4444;
+  --tv-surface: #f4f7fb;
+  --tv-border: #e2e8f0;
+  --tv-text: #0f172a;
+  --tv-muted: #64748b;
+}
+
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--tv-surface);
+  color: var(--tv-text);
+  min-height: 100vh;
+}
+
+.tv-auth-body {
+  background: radial-gradient(circle at top right, #1b2b4b 0%, var(--tv-navy-900) 55%, var(--tv-navy-950) 100%);
+  color: #f8fafc;
+}
+
+/* Sidebar Layout */
+.tv-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.tv-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, var(--tv-navy-950) 0%, var(--tv-navy-900) 100%);
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tv-brand {
+  padding: 1.35rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.tv-brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--tv-blue-600), var(--tv-sky-400));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
+
+.tv-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 1rem;
+  margin: 0.15rem 0.75rem;
+  border-radius: 8px;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.925rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tv-nav-link:hover {
+  background-color: rgba(59, 130, 246, 0.15);
+  color: #ffffff;
+}
+
+.tv-nav-link.active {
+  background-color: var(--tv-blue-600);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+}
+
+.tv-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tv-topbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--tv-border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.tv-content {
+  padding: 1.5rem;
+  flex: 1;
+}
+
+/* Cards & Badges */
+.tv-card {
+  background: #ffffff;
+  border: 1px solid var(--tv-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.tv-stat-card {
+  background: #ffffff;
+  border: 1px solid var(--tv-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tv-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+.tv-badge-security {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: rgba(37, 99, 235, 0.1);
+  color: var(--tv-blue-600);
+}
+
+.tv-hash-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  color: #334155;
+  background: #f1f5f9;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+}
+
+.tv-hero {
+  background: radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.18), transparent 45%),
+              linear-gradient(135deg, var(--tv-navy-950) 0%, var(--tv-navy-800) 100%);
+  color: #ffffff;
+}
+
+.tv-feature-card {
+  background: #ffffff;
+  border: 1px solid var(--tv-border);
+  border-radius: 12px;
+  padding: 1.35rem;
+  height: 100%;
+}
+
+.tv-viewer-box {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 1rem;
+  max-height: 68vh;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tv-dropzone {
+  border: 2px dashed #94a3b8;
+  border-radius: 12px;
+  padding: 2.25rem 1.5rem;
+  text-align: center;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tv-dropzone.dragover {
+  border-color: var(--tv-blue-600);
+  background: #eff6ff;
+}
+
+@media (max-width: 991.98px) {
+  .tv-sidebar {
+    display: none;
+  }
+}

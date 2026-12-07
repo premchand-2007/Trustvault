@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block header_title %}Tamper-Evident Audit Logs{% endblock %}
+{% block content %}
+<div class="tv-card p-3 mb-4">
+  <div class="row g-3 align-items-center">
+    <div class="col-md-4">
+      <label for="audit-action-filter" class="form-label small fw-semibold mb-1">Filter by Action</label>
+      <select id="audit-action-filter" class="form-select form-select-sm">
+        <option value="">All Actions</option>
+        <option value="USER_REGISTER">USER_REGISTER</option>
+        <option value="LOGIN_SUCCESS">LOGIN_SUCCESS</option>
+        <option value="LOGIN_FAILURE">LOGIN_FAILURE</option>
+        <option value="LOGOUT">LOGOUT</option>
+        <option value="DOCUMENT_UPLOAD">DOCUMENT_UPLOAD</option>
+        <option value="DOCUMENT_VIEW">DOCUMENT_VIEW</option>
+        <option value="DOCUMENT_DOWNLOAD">DOCUMENT_DOWNLOAD</option>
+        <option value="DOCUMENT_SHARE">DOCUMENT_SHARE</option>
+        <option value="DOCUMENT_REVOKE">DOCUMENT_REVOKE</option>
+        <option value="DOCUMENT_DELETE">DOCUMENT_DELETE</option>
+        <option value="ACCESS_DENIED">ACCESS_DENIED</option>
+      </select>
+    </div>
+    <div class="col-md-5">
+      <label for="audit-search-input" class="form-label small fw-semibold mb-1">Search Actor / Document / Hash</label>
+      <input type="text" id="audit-search-input" class="form-control form-control-sm" placeholder="Filter visible records..." />
+    </div>
+    <div class="col-md-3 text-md-end">
+      <div class="small text-muted mb-1">Hash Chain Integrity</div>
+      <span id="audit-chain-status" class="badge text-bg-secondary">Checking...</span>
+    </div>
+  </div>
+</div>
+
+<div class="tv-card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Actor</th>
+          <th>Action</th>
+          <th>Document</th>
+          <th>Timestamp (UTC)</th>
+          <th>Hash Verification</th>
+        </tr>
+      </thead>
+      <tbody id="audit-logs-body">
+        <tr><td colspan="6" class="text-center text-muted py-4">Loading audit logs...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

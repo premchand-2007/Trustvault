@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block header_title %}Security Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="tv-stat-card">
+      <div class="text-muted small fw-semibold text-uppercase">Documents Owned</div>
+      <div class="display-6 fw-bold mt-1" id="stat-owned">—</div>
+      <div class="small text-primary mt-1">Private by default</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="tv-stat-card">
+      <div class="text-muted small fw-semibold text-uppercase">Shared With Me</div>
+      <div class="display-6 fw-bold mt-1" id="stat-shared">—</div>
+      <div class="small text-success mt-1">Active granted access</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="tv-stat-card">
+      <div class="text-muted small fw-semibold text-uppercase">Active Outbound Shares</div>
+      <div class="display-6 fw-bold mt-1" id="stat-active-shares">—</div>
+      <div class="small text-info mt-1">Revocable in real time</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="tv-card p-4 h-100">
+      <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Quick Actions</h2>
+      <div class="d-grid gap-2">
+        <a href="/upload" class="btn btn-primary"><i class="bi bi-cloud-arrow-up me-2"></i>Upload Confidential Document</a>
+        <a href="/share" class="btn btn-outline-primary"><i class="bi bi-share me-2"></i>Share a Document</a>
+        <a href="/manage-access" class="btn btn-outline-secondary"><i class="bi bi-person-x me-2"></i>Manage &amp; Revoke Access</a>
+        <a href="/audit-logs" class="btn btn-outline-dark"><i class="bi bi-journal-check me-2"></i>Inspect Audit Trail</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="tv-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold text-uppercase text-muted mb-0">Recent Security Activity</h2>
+        <span id="dash-chain-badge" class="badge text-bg-secondary">Checking chain...</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Action</th>
+              <th>Document</th>
+              <th>Timestamp (UTC)</th>
+              <th>Hash</th>
+            </tr>
+          </thead>
+          <tbody id="dash-activity-body">
+            <tr><td colspan="4" class="text-center text-muted py-4">Loading recent activity...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

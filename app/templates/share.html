@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block header_title %}Share Document{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="tv-card p-4">
+      <h2 class="h5 fw-bold mb-1">Grant Controlled Document Access</h2>
+      <p class="text-muted small mb-4">Only the document owner can grant or revoke permissions (Guarantee G4).</p>
+
+      <div id="share-alert" class="alert d-none" role="alert"></div>
+
+      <form id="share-form">
+        <div class="mb-3">
+          <label for="share-doc-select" class="form-label fw-medium">1. Select Your Document</label>
+          <select id="share-doc-select" class="form-select" required>
+            <option value="">Loading your documents...</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="share-recipient-search" class="form-label fw-medium">2. Search Registered Recipient (by Email)</label>
+          <div class="input-group">
+            <input type="email" id="share-recipient-search" class="form-control" placeholder="Type at least 2 characters of email..." autocomplete="off" required />
+            <button type="button" class="btn btn-outline-secondary" id="share-search-btn">Search</button>
+          </div>
+          <div id="share-search-results" class="list-group mt-2"></div>
+        </div>
+
+        <div class="mb-4">
+          <label for="share-permission-select" class="form-label fw-medium">3. Permission Level</label>
+          <select id="share-permission-select" class="form-select" required>
+            <option value="VIEW">VIEW — Read inline only (download blocked by backend)</option>
+            <option value="DOWNLOAD">DOWNLOAD — View and download original document</option>
+          </select>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <a href="/manage-access" class="btn btn-outline-secondary">Manage Existing Shares</a>
+          <button type="submit" class="btn btn-primary" id="share-submit-btn">
+            <i class="bi bi-shield-plus me-1"></i>Grant Access
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

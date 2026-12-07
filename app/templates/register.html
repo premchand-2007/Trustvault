@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block body_class %}tv-auth-body{% endblock %}
+{% block body %}
+<div class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
+  <div class="card text-dark shadow-lg border-0 rounded-4 p-4 p-md-5" style="max-width: 480px; width: 100%;">
+    <div class="text-center mb-4">
+      <a href="/" class="text-decoration-none d-inline-flex align-items-center gap-2 mb-2">
+        <span class="tv-brand-icon"><i class="bi bi-shield-lock-fill"></i></span>
+        <span class="fs-4 fw-bold text-dark">TRUSTVAULT</span>
+      </a>
+      <h1 class="h4 fw-bold mb-1">Create Secure Account</h1>
+      <p class="text-muted small mb-0">Argon2id hashed credentials &amp; server-side sessions</p>
+    </div>
+
+    <div id="register-alert" class="alert d-none" role="alert"></div>
+
+    <form id="register-form" novalidate>
+      <div class="mb-3">
+        <label for="reg-username" class="form-label fw-medium">Username</label>
+        <input type="text" class="form-control" id="reg-username" required minlength="3" maxlength="64" placeholder="alice_sec" />
+        <div class="form-text">3–64 characters: letters, numbers, '.', '_', '-'</div>
+      </div>
+      <div class="mb-3">
+        <label for="reg-email" class="form-label fw-medium">Email Address</label>
+        <input type="email" class="form-control" id="reg-email" required placeholder="alice@company.com" />
+      </div>
+      <div class="mb-3">
+        <label for="reg-password" class="form-label fw-medium">Password</label>
+        <input type="password" class="form-control" id="reg-password" required minlength="10" placeholder="Min 10 chars, upper, lower, digit" />
+      </div>
+      <div class="mb-4">
+        <label for="reg-confirm" class="form-label fw-medium">Confirm Password</label>
+        <input type="password" class="form-control" id="reg-confirm" required minlength="10" />
+      </div>
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="reg-submit-btn">
+        Register Account
+      </button>
+    </form>
+
+    <div class="text-center mt-4 small">
+      Already have an account? <a href="/login" class="fw-semibold text-decoration-none">Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

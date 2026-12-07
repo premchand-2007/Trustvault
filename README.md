@@ -1,0 +1,129 @@
+# TrustVault — Secure Document Sharing System
+
+TrustVault is a full-stack, security-first document sharing web application built with **FastAPI**, **PostgreSQL**, **SQLAlchemy**, **Alembic**, **Argon2id**, and **Bootstrap 5**. Every file operation is protected by server-side authentication, session-bound CSRF validation, database-backed authorization, private storage isolation, and an append-only SHA-256 hash-chained audit trail.
+
+---
+
+## Security Guarantees (G1–G5)
+
+| Guarantee | Implementation Summary |
+|---|---|
+| **G1 – No unauthorised access** | Every document endpoint calls `authorize_document_access` on the backend. Files live in `private_storage/` under random UUID `.bin` keys outside `app/static/` and are never exposed via public URLs. |
+| **G2 – Immediate revocation** | Revoking a share updates `document_permissions` (`is_active = false`, `revoked_at = UTC`) in PostgreSQL immediately. Zero permission caching or reusable bearer links exist; every request re-queries the database. |
+| **G3 – Permission enforcement** | `VIEW` users can open inline previews (`/documents/{id}/view` with `nosniff` + sandbox CSP), while `GET /documents/{id}/download` strictly rejects `VIEW`-only users with HTTP 403 and logs `ACCESS_DENIED`. |
+| **G4 – Owner-only operations** | Sharing, listing permissions, revoking, viewing document audit history, and deleting documents require `document.owner_id == current_user.id` (or `ADMIN`), verified from the server-side session—never from client-supplied IDs. |
+| **G5 – Tamper-evident audit trail** | Security events (`USER_REGISTER`, `LOGIN_SUCCESS`, `LOGIN_FAILURE`, `LOGOUT`, `DOCUMENT_UPLOAD`, `DOCUMENT_VIEW`, `DOCUMENT_DOWNLOAD`, `DOCUMENT_SHARE`, `DOCUMENT_REVOKE`, `DOCUMENT_DELETE`, `ACCESS_DENIED`) are appended atomically with SHA-256 hash chaining (`previous_hash` -> `current_hash`), protected by SQLAlchemy ORM listeners and PostgreSQL triggers, and verified via `/admin/audit/verify`. |
+
+---
+
+## Project Structure
+
+```text
+trustvault/
+├── app/
+│   ├── main.py                  # FastAPI app factory, /health, static mount
+│   ├── config.py                # Environment settings & storage path guard
+│   ├── database.py              # SQLAlchemy engine & transactional get_db
+│   ├── models/                  # users, sessions, documents, document_permissions, audit_logs
+│   ├── schemas/                 # Pydantic v2 request/response validation
+│   ├── routers/                 # auth, documents, sharing, audit, admin, HTML pages
+│   ├── services/                # authentication, authorization, storage, sharing, audit
+│   ├── middleware/              # SecurityHeadersMiddleware, CSRF & RBAC dependencies
+│   ├── templates/               # 11 Bootstrap 5 HTML5 pages + base layout
+│   └── static/                  # Public CSS & XSS-safe JS (zero private files)
+├── migrations/                  # Alembic migrations (+ PostgreSQL immutability trigger)
+├── tests/                       # 21 Pytest security & negative tests (G1–G5)
+├── private_storage/             # Private document bytes outside web root
+├── scripts/create_admin.py      # Safe CLI bootstrap for initial ADMIN user
+├── THREATS.md                   # Threat model, test mapping & residual risks
+├── PROMPTS.md                   # AI engineering & defect resolution log
+├── render.yaml                  # Render Blueprint (Web Service + PostgreSQL + Disk)
+├── Procfile                     # Process start & release migration commands
+├── requirements.txt             # Pinned Python dependencies
+└── .env.example                 # Environment variable template
+```
+
+---
+
+## Local Setup (PostgreSQL + Virtual Environment)
+
+### 1. Create Virtual Environment & Install Dependencies
+```powershell
+cd trustvault
+python -m venv .venv
+.\.venv\Scripts\pip.exe install -r requirements.txt
+```
+
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` and set strong secrets and your PostgreSQL connection string:
+```powershell
+Copy-Item .env.example .env
+```
+Generate random keys:
+```powershell
+.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+### 3. Safe PostgreSQL Migration Procedure
+TrustVault enforces PostgreSQL in both `development` and `production` (`SQLite` is restricted to `ENVIRONMENT=test`).
+
+1. Ensure PostgreSQL is running and create the target database (e.g. `trustvault`).
+2. Set `DATABASE_URL` in `.env` (for example `postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/trustvault`).
+3. Verify Alembic resolves `PostgresqlImpl` and inspect the SQL before applying:
+   ```powershell
+   .\.venv\Scripts\alembic.exe upgrade head --sql
+   ```
+4. Back up an existing database before upgrading (`pg_dump` in PostgreSQL):
+   ```powershell
+   pg_dump -Fc -f trustvault_pre_migration.dump "$env:DATABASE_URL"
+   ```
+5. Apply migrations online inside a transaction:
+   ```powershell
+   .\.venv\Scripts\alembic.exe upgrade head
+   ```
+6. Verify current migration head and live connectivity:
+   ```powershell
+   .\.venv\Scripts\alembic.exe current
+   .\.venv\Scripts\python.exe -c "from app.database import verify_database_connection; print(verify_database_connection())"
+   ```
+
+### 4. (Optional) Bootstrap an Administrator Account
+```powershell
+$env:ADMIN_EMAIL="admin@company.com"
+$env:ADMIN_PASSWORD="StrongAdminPassword123!"
+.\.venv\Scripts\python.exe scripts\create_admin.py
+```
+
+### 5. Start the Application
+```powershell
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --host 127.0.0.1 --port 8000
+```
+Open:
+- Web UI: `http://127.0.0.1:8000`
+- Swagger API Docs: `http://127.0.0.1:8000/docs`
+- Health Check: `http://127.0.0.1:8000/health`
+
+---
+
+## Running Automated Security Tests
+
+The Pytest suite tests G1–G5, CSRF, brute-force protection, expired sessions, path traversal, malicious uploads, concurrent revocation, transaction rollbacks, Alembic migrations, and all 11 HTML routes:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+Expected output: `21 passed`.
+
+---
+
+## Deployment Guide (Render)
+
+1. Push this repository to a **PRIVATE** GitHub repository (keep it private until the hackathon deadline).
+2. In Render, create a new **Blueprint** from your private repo using `render.yaml`, which provisions:
+   - A managed **PostgreSQL** database (`trustvault-db`).
+   - A **Persistent Disk** mounted at `/var/data/trustvault_private` (outside the public static directory).
+   - Automatic `alembic upgrade head` pre-deploy migrations.
+   - HTTPS with `COOKIE_SECURE=true`, `COOKIE_SAMESITE=lax`, and auto-generated `SECRET_KEY` / `AUDIT_HMAC_KEY`.
+3. Verify `GET /health` returns `{"status":"ok","service":"TrustVault"}`.
+4. Bootstrap an admin account once in the Render shell via `python scripts/create_admin.py`.

@@ -1,0 +1,127 @@
+"""Security headers, health endpoint, PostgreSQL enforcement, and Alembic migration tests."""
+
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from pydantic import ValidationError
+
+from app.config import Settings, get_settings
+from app.database import build_engine
+from tests.conftest import register_and_login
+
+
+def test_security_headers_and_health_endpoint(make_client):
+    c = make_client()
+    health = c.get("/health")
+    assert health.status_code == 200
+    assert health.json()["status"] == "ok"
+    assert health.json()["service"] == "TrustVault"
+    assert health.json()["database"] == "sqlite"
+    assert health.headers["x-content-type-options"] == "nosniff"
+    assert health.headers["x-frame-options"] == "DENY"
+    assert "content-security-policy" in health.headers
+
+    auth = register_and_login(c, username="alice", email="alice@example.com")
+    up = c.post(
+        "/documents/upload",
+        headers=auth["headers"],
+        files={"file": ("safe.txt", b"Hello", "text/plain")},
+    )
+    doc_id = up.json()["id"]
+
+    view = c.get(f"/documents/{doc_id}/view")
+    assert view.status_code == 200
+    assert "no-store" in view.headers["cache-control"]
+    assert "sandbox" in view.headers["content-security-policy"]
+    assert view.headers["x-content-type-options"] == "nosniff"
+
+
+def test_alembic_migrations_upgrade_and_downgrade(tmp_path: Path, monkeypatch):
+    db_file = tmp_path / "alembic_test.db"
+    monkeypatch.setenv("ENVIRONMENT", "test")
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file.as_posix()}")
+    get_settings.cache_clear()
+
+    alembic_cfg = Config(str(Path(__file__).resolve().parent.parent / "alembic.ini"))
+    command.upgrade(alembic_cfg, "head")
+    command.downgrade(alembic_cfg, "base")
+    command.upgrade(alembic_cfg, "head")
+
+
+def test_production_and_development_refuse_sqlite_and_require_postgres(monkeypatch):
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            ENVIRONMENT="production",
+            DATABASE_URL="sqlite:///./prod.db",
+            SECRET_KEY="strong-prod-secret-key-not-default",
+            AUDIT_HMAC_KEY="strong-prod-hmac-key-not-default",
+        )
+
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            ENVIRONMENT="development",
+            DATABASE_URL="sqlite:///./dev.db",
+        )
+
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            ENVIRONMENT="production",
+            DATABASE_URL="postgresql+psycopg://postgres:pass@localhost:5432/trustvault",
+            SECRET_KEY="dev-insecure-change-me-in-production-trustvault-key",
+            AUDIT_HMAC_KEY="strong-prod-hmac-key-not-default",
+        )
+
+    prod_settings = Settings(
+        _env_file=None,
+        ENVIRONMENT="production",
+        DATABASE_URL="postgres://user:pass@db.example.com:5432/trustvault",
+        SECRET_KEY="strong-prod-secret-key-not-default",
+        AUDIT_HMAC_KEY="strong-prod-hmac-key-not-default",
+    )
+    assert prod_settings.DATABASE_URL == "postgresql+psycopg://user:pass@db.example.com:5432/trustvault"
+
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:pass@localhost:5432/trustvault")
+    monkeypatch.setenv("SECRET_KEY", "strong-prod-secret-key-not-default")
+    monkeypatch.setenv("AUDIT_HMAC_KEY", "strong-prod-hmac-key-not-default")
+    get_settings.cache_clear()
+    pg_engine = build_engine()
+    assert pg_engine.dialect.name == "postgresql"
+    assert pg_engine.driver == "psycopg"
+    pg_engine.dispose()
+
+
+def test_all_html_pages_render_and_enforce_auth(make_client):
+    c = make_client()
+    for public_path in ("/", "/login", "/register"):
+        r = c.get(public_path)
+        assert r.status_code == 200
+        assert "TRUSTVAULT" in r.text
+
+    protected_paths = (
+        "/dashboard",
+        "/my-documents",
+        "/upload",
+        "/shared-with-me",
+        "/share",
+        "/manage-access",
+        "/audit-logs",
+        "/admin-dashboard",
+    )
+    for path in protected_paths:
+        r = c.get(path, follow_redirects=False)
+        assert r.status_code == 302
+        assert r.headers["location"] == "/login"
+
+    register_and_login(c, username="ui_user", email="ui_user@example.com")
+    for path in protected_paths[:-1]:
+        r = c.get(path)
+        assert r.status_code == 200
+        assert "TRUSTVAULT" in r.text
+
+    assert c.get("/admin-dashboard").status_code == 403
