@@ -102,6 +102,7 @@ def test_all_html_pages_render_and_enforce_auth(make_client):
         r = c.get(public_path)
         assert r.status_code == 200
         assert "TRUSTVAULT" in r.text
+        assert 'class="tv-footer"' in r.text
 
     protected_paths = (
         "/dashboard",
@@ -124,5 +125,6 @@ def test_all_html_pages_render_and_enforce_auth(make_client):
         r = c.get(path)
         assert r.status_code == 200
         assert "TRUSTVAULT" in r.text
+        assert 'class="tv-footer"' not in r.text
 
     assert c.get("/admin-dashboard").status_code == 403

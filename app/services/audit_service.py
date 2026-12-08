@@ -8,14 +8,21 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from sqlalchemy import select, text
+from sqlalchemy import event, select, text
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.models.audit import AuditLog
 
 GENESIS_HASH = "0" * 64
-_AUDIT_CHAIN_LOCK = threading.RLock()
+_AUDIT_CHAIN_SEMAPHORE = threading.BoundedSemaphore(1)
+
+
+@event.listens_for(Session, "after_transaction_end")
+def _release_audit_chain_lock(session: Session, transaction) -> None:
+    """Release the chain lock once the session's top-level transaction commits or rolls back."""
+    if transaction.parent is None and session.info.pop("_holds_audit_lock", False):
+        _AUDIT_CHAIN_SEMAPHORE.release()
 
 AUDIT_ACTIONS = frozenset(
     {
@@ -89,7 +96,11 @@ def record_audit(
     safe_metadata = dict(metadata or {})
     now = datetime.now(timezone.utc)
 
-    with _AUDIT_CHAIN_LOCK:
+    if not db.info.get("_holds_audit_lock"):
+        _AUDIT_CHAIN_SEMAPHORE.acquire()
+        db.info["_holds_audit_lock"] = True
+
+    try:
         bind = db.get_bind()
         if bind is not None and bind.dialect.name == "postgresql":
             db.execute(text("SELECT pg_advisory_xact_lock(735701)"))
@@ -120,6 +131,10 @@ def record_audit(
         db.add(entry)
         db.flush()
         return entry
+    except Exception:
+        if not db.in_transaction() and db.info.pop("_holds_audit_lock", False):
+            _AUDIT_CHAIN_SEMAPHORE.release()
+        raise
 
 
 def record_audit_and_commit(
