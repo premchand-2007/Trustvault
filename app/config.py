@@ -1,6 +1,7 @@
 """Application configuration loaded from environment variables."""
 
 from functools import lru_cache
+import os
 from pathlib import Path
 from typing import Literal
 
@@ -88,7 +89,10 @@ class Settings(BaseSettings):
     @property
     def private_storage_path(self) -> Path:
         """Resolve and ensure private storage directory sits outside static web files."""
-        raw = Path(self.PRIVATE_STORAGE_DIR)
+        raw_dir = self.PRIVATE_STORAGE_DIR
+        if raw_dir == "./private_storage" and os.getenv("VERCEL"):
+            raw_dir = "/tmp/trustvault_private"
+        raw = Path(raw_dir)
         resolved = raw.resolve() if raw.is_absolute() else (BASE_DIR / raw).resolve()
         static_dir = (BASE_DIR / "app" / "static").resolve()
         if resolved == static_dir or static_dir in resolved.parents:

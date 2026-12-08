@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -62,6 +63,11 @@ def create_app() -> FastAPI:
     application.include_router(sharing.router)
     application.include_router(audit.router)
     application.include_router(admin.router)
+
+    @application.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> RedirectResponse:
+        """Serve SVG favicon for direct browser /favicon.ico requests."""
+        return RedirectResponse(url="/static/images/favicon.svg", status_code=307)
 
     @application.get("/health", tags=["Health"])
     def health_check(db: Session = Depends(get_db)) -> dict[str, str]:
