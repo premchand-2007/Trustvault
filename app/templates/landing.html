@@ -1,83 +1,333 @@
 {% extends "base.html" %}
 {% block body %}
-<div class="tv-hero py-4 border-bottom border-primary border-opacity-25">
-  <div class="container">
-    <nav class="d-flex justify-content-between align-items-center py-2 mb-5">
-      <a href="/" class="d-flex align-items-center gap-2 text-white text-decoration-none">
-        <span class="tv-brand-icon"><i class="bi bi-shield-lock-fill"></i></span>
-        <span class="fs-4 fw-bold">TRUSTVAULT</span>
-      </a>
-      <div class="d-flex gap-2">
-        {% if user %}
-          <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
-        {% else %}
-          <a href="/login" class="btn btn-outline-light">Sign In</a>
-          <a href="/register" class="btn btn-primary">Create Account</a>
-        {% endif %}
-      </div>
-    </nav>
+<!-- Sticky Transparent-to-Glass Navbar -->
+<header class="tv-navbar" id="tv-landing-navbar">
+  <div class="tv-navbar-inner">
+    <a href="#home" class="tv-logo">
+      <span class="tv-logo-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L4 5.5V11.5C4 16.6 7.4 21.1 12 22.5C16.6 21.1 20 16.6 20 11.5V5.5L12 2Z" stroke="#20C878" stroke-width="2" fill="rgba(32,200,120,0.16)"/>
+          <rect x="8.5" y="11" width="7" height="5.5" rx="1.5" stroke="#A3D977" stroke-width="1.6"/>
+          <path d="M10 11V9.5C10 8.4 10.9 7.5 12 7.5C13.1 7.5 14 8.4 14 9.5V11" stroke="#D6B66A" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="tv-logo-text">TRUSTVAULT</span>
+    </a>
 
-    <div class="row align-items-center py-4 g-5">
-      <div class="col-lg-7">
-        <span class="badge rounded-pill text-bg-primary mb-3 px-3 py-2">
-          <i class="bi bi-shield-check me-1"></i> Zero-Trust Document Sharing Platform
-        </span>
-        <h1 class="display-5 fw-bold mb-3">Share Confidential Documents Without Losing Control.</h1>
-        <p class="lead text-light opacity-75 mb-4">
-          TrustVault enforces strict server-side authorisation, private non-public storage,
-          immediate permission revocation, and a SHA-256 hash-chained audit trail on every request.
-        </p>
-        <div class="d-flex flex-wrap gap-3">
-          <a href="/register" class="btn btn-primary btn-lg px-4">Get Started Free</a>
-          <a href="/login" class="btn btn-outline-light btn-lg px-4">Sign In</a>
-          <a href="/docs" class="btn btn-outline-info btn-lg px-4">Swagger API</a>
+    <ul class="tv-nav-links">
+      <li><a href="#home" class="tv-nav-pill active" data-tv-section="home">Home</a></li>
+      <li><a href="#features" class="tv-nav-pill" data-tv-section="features">Features</a></li>
+      <li><a href="#security" class="tv-nav-pill" data-tv-section="security">Security</a></li>
+      <li><a href="#how-it-works" class="tv-nav-pill" data-tv-section="how-it-works">How It Works</a></li>
+    </ul>
+
+    <div class="tv-nav-actions">
+      {% if user %}
+        <a href="/dashboard" class="tv-btn tv-btn-primary tv-btn-sm">
+          <i data-lucide="layout-dashboard" width="16" height="16"></i> Dashboard
+        </a>
+      {% else %}
+        <a href="/login" class="tv-nav-pill">Login</a>
+        <a href="/register" class="tv-btn tv-btn-primary tv-btn-sm">Get Started</a>
+      {% endif %}
+    </div>
+
+    <button type="button" class="tv-mobile-toggle" id="tv-mobile-nav-btn" aria-label="Toggle navigation" aria-expanded="false" aria-controls="tv-mobile-drawer">
+      <i data-lucide="menu" width="20" height="20"></i>
+    </button>
+  </div>
+</header>
+
+<div class="tv-mobile-drawer" id="tv-mobile-drawer">
+  <a href="#home" class="tv-nav-pill">Home</a>
+  <a href="#features" class="tv-nav-pill">Features</a>
+  <a href="#security" class="tv-nav-pill">Security</a>
+  <a href="#how-it-works" class="tv-nav-pill">How It Works</a>
+  <div class="border-top my-2" style="border-color: var(--tv-border) !important;"></div>
+  {% if user %}
+    <a href="/dashboard" class="tv-btn tv-btn-primary">Go to Dashboard</a>
+  {% else %}
+    <a href="/login" class="tv-btn tv-btn-ghost">Login</a>
+    <a href="/register" class="tv-btn tv-btn-primary">Get Started</a>
+  {% endif %}
+</div>
+
+<!-- Full-Screen Cybersecurity Hero -->
+<section class="tv-hero" id="home">
+  <div class="tv-hero-overlay"></div>
+  <div class="tv-hero-container">
+    <div>
+      <span class="tv-eyebrow">
+        <i data-lucide="shield-check" width="15" height="15"></i>
+        Zero-Trust Document Sharing Platform
+      </span>
+      <h1 class="tv-hero-title">
+        Your Documents.<br />
+        Your Control.<br />
+        <span class="tv-accent-line">Your Security.</span>
+      </h1>
+      <p class="tv-hero-subtitle">
+        Securely share confidential documents with complete control over permissions, access and accountability.
+      </p>
+      <div class="tv-hero-cta">
+        <a href="{% if user %}/dashboard{% else %}/register{% endif %}" class="tv-btn tv-btn-primary tv-btn-lg">
+          <span>{% if user %}Open Vault Dashboard{% else %}Get Started{% endif %}</span>
+          <i data-lucide="arrow-right" width="18" height="18"></i>
+        </a>
+        <a href="#security" class="tv-btn tv-btn-ghost tv-btn-lg">
+          <i data-lucide="shield" width="18" height="18"></i>
+          <span>Explore Security</span>
+        </a>
+      </div>
+
+      <div class="tv-hero-metrics">
+        <div>
+          <div class="tv-hero-metric-val">G1–G5</div>
+          <div class="tv-hero-metric-lbl">Backend Guarantees</div>
+        </div>
+        <div>
+          <div class="tv-hero-metric-val">Argon2id</div>
+          <div class="tv-hero-metric-lbl">Credential Hashing</div>
+        </div>
+        <div>
+          <div class="tv-hero-metric-val">SHA-256</div>
+          <div class="tv-hero-metric-lbl">Hash-Chained Audit</div>
+        </div>
+        <div>
+          <div class="tv-hero-metric-val">PostgreSQL 16</div>
+          <div class="tv-hero-metric-lbl">Transactional Access</div>
         </div>
       </div>
-      <div class="col-lg-5">
-        <div class="card bg-dark border-primary border-opacity-25 text-white p-4 rounded-4 shadow-lg">
-          <h2 class="h6 text-info text-uppercase fw-bold mb-3">Five Mandatory Security Guarantees</h2>
-          <ul class="list-unstyled mb-0 d-grid gap-2 small">
-            <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>G1:</strong> Backend-enforced zero-IDOR access control</li>
-            <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>G2:</strong> Instant database-backed revocation (zero caching)</li>
-            <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>G3:</strong> Strict VIEW vs DOWNLOAD enforcement</li>
-            <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>G4:</strong> Server-verified owner-only sharing &amp; deletion</li>
-            <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>G5:</strong> Append-only SHA-256 hash-chained audit trail</li>
-          </ul>
+    </div>
+
+    <!-- Premium Shield Telemetry Visual -->
+    <div class="tv-hero-shield-card">
+      <div class="tv-shield-header">
+        <div class="d-flex align-items-center gap-2">
+          <span class="tv-logo-mark" style="width: 34px; height: 34px;">
+            <i data-lucide="shield-lock" width="18" height="18" style="color: var(--tv-accent);"></i>
+          </span>
+          <div>
+            <div class="fw-bold small">TRUSTVAULT ENGINE</div>
+            <div style="font-size: 0.72rem; color: var(--tv-text-secondary);">Live Enforcement Profile</div>
+          </div>
         </div>
+        <span class="tv-badge tv-badge-view">
+          <span class="tv-status-dot"></span> Enforced
+        </span>
+      </div>
+
+      <div class="tv-shield-row">
+        <span class="d-flex align-items-center gap-2">
+          <i data-lucide="folder-lock" width="16" height="16" style="color: var(--tv-accent);"></i>
+          <span>Private Storage Isolation</span>
+        </span>
+        <span class="tv-hash-mono">Non-Public</span>
+      </div>
+      <div class="tv-shield-row">
+        <span class="d-flex align-items-center gap-2">
+          <i data-lucide="eye" width="16" height="16" style="color: var(--tv-success);"></i>
+          <span>Permission Split</span>
+        </span>
+        <span class="tv-badge tv-badge-gold">VIEW / DOWNLOAD</span>
+      </div>
+      <div class="tv-shield-row">
+        <span class="d-flex align-items-center gap-2">
+          <i data-lucide="zap-off" width="16" height="16" style="color: var(--tv-danger);"></i>
+          <span>Revocation Latency</span>
+        </span>
+        <span class="tv-badge tv-badge-view">Next Request</span>
+      </div>
+      <div class="tv-shield-row">
+        <span class="d-flex align-items-center gap-2">
+          <i data-lucide="link" width="16" height="16" style="color: var(--tv-highlight);"></i>
+          <span>Append-Only Audit Chain</span>
+        </span>
+        <span class="tv-hash-mono">SHA-256 + Trigger</span>
       </div>
     </div>
   </div>
-</div>
+</section>
 
-<section class="py-5">
-  <div class="container">
-    <div class="text-center mb-4">
-      <h2 class="h3 fw-bold">Built for Security Verification &amp; Auditability</h2>
-      <p class="text-muted">Every file operation passes server-side session, CSRF, RBAC, and ownership validation.</p>
+<!-- Six Feature Cards -->
+<section class="tv-section" id="features">
+  <div class="tv-container">
+    <div class="tv-section-head">
+      <span class="tv-section-kicker">Core Capabilities</span>
+      <h2 class="tv-section-title">Precision Control Over Every File</h2>
+      <p class="tv-section-desc">
+        Every upload, share, preview, download, and revocation is validated directly by backend services and recorded atomically.
+      </p>
     </div>
-    <div class="row g-4">
-      <div class="col-md-4">
-        <div class="tv-feature-card">
-          <div class="fs-3 text-primary mb-2"><i class="bi bi-hdd-network"></i></div>
-          <h3 class="h5 fw-semibold">Private Isolated Storage</h3>
-          <p class="text-muted small mb-0">Files are stored outside static web directories under random unguessable keys with magic-byte verification.</p>
+
+    <div class="tv-features-grid">
+      <article class="tv-feature-card">
+        <div class="tv-feature-icon"><i data-lucide="upload-cloud" width="22" height="22"></i></div>
+        <h3>Secure Document Upload</h3>
+        <p>Files are validated by magic signature and size limit, sanitized against path traversal, and saved under unguessable keys outside static directories.</p>
+      </article>
+
+      <article class="tv-feature-card">
+        <div class="tv-feature-icon"><i data-lucide="share-2" width="22" height="22"></i></div>
+        <h3>Controlled Document Sharing</h3>
+        <p>Documents stay private by default. Owners search registered recipients by email and grant explicit, per-user access records.</p>
+      </article>
+
+      <article class="tv-feature-card">
+        <div class="tv-feature-icon"><i data-lucide="eye" width="22" height="22"></i></div>
+        <h3>View and Download Permissions</h3>
+        <p>Assign VIEW for sandboxed inline reading—where backend routes block downloads—or DOWNLOAD when original file retrieval is authorized.</p>
+      </article>
+
+      <article class="tv-feature-card">
+        <div class="tv-feature-icon"><i data-lucide="shield-off" width="22" height="22"></i></div>
+        <h3>Instant Access Revocation</h3>
+        <p>Revoking access updates PostgreSQL immediately. With zero cached permissions or reusable bearer links, the next request fails with HTTP 403.</p>
+      </article>
+
+      <article class="tv-feature-card">
+        <div class="tv-feature-icon"><i data-lucide="file-check-2" width="22" height="22"></i></div>
+        <h3>Tamper-Evident Audit Trail</h3>
+        <p>Every security event is committed inside a SHA-256 hash chain guarded by ORM listeners and PostgreSQL triggers to detect tampering.</p>
+      </article>
+
+      <article class="tv-feature-card">
+        <div class="tv-feature-icon"><i data-lucide="key-round" width="22" height="22"></i></div>
+        <h3>Enterprise-Grade Authentication</h3>
+        <p>Argon2id password hashing, HttpOnly SameSite server-side sessions, session-bound CSRF tokens, and sliding-window brute-force lockouts.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Five Mandatory Security Guarantees -->
+<section class="tv-section tv-section-alt" id="security">
+  <div class="tv-container">
+    <div class="tv-section-head">
+      <span class="tv-section-kicker">Verified Architecture</span>
+      <h2 class="tv-section-title">Security Is Not an Option. It's Our Foundation.</h2>
+      <p class="tv-section-desc">
+        Every guarantee below is enforced server-side in FastAPI and PostgreSQL and covered by automated Pytest security tests.
+      </p>
+    </div>
+
+    <div class="tv-security-grid">
+      <div class="tv-security-visual">
+        <div class="text-center mb-4">
+          <svg width="164" height="164" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+            <circle cx="90" cy="90" r="80" stroke="#35443A" stroke-width="1.5" stroke-dasharray="5 7"/>
+            <circle cx="90" cy="90" r="60" stroke="#20C878" stroke-width="1.5" stroke-opacity="0.45"/>
+            <path d="M90 28L138 48V92C138 122 117 146 90 156C63 146 42 122 42 92V48L90 28Z" fill="#101713" stroke="#20C878" stroke-width="2.4"/>
+            <path d="M74 92L85 103L108 78" stroke="#A3D977" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 class="h5 fw-bold text-center mb-2">Zero-Trust Request Pipeline</h3>
+        <p class="small text-center mb-4" style="color: var(--tv-text-secondary);">
+          No file ever touches public web roots. Every request passes session authentication, CSRF verification, and live PostgreSQL permission checks.
+        </p>
+        <div class="d-grid gap-2 small">
+          <div class="d-flex justify-content-between p-2 rounded" style="background: rgba(16,23,19,0.65); border: 1px solid var(--tv-border);">
+            <span style="color: var(--tv-text-secondary);">Static File Exposure</span>
+            <span class="tv-badge tv-badge-view">Blocked (404)</span>
+          </div>
+          <div class="d-flex justify-content-between p-2 rounded" style="background: rgba(16,23,19,0.65); border: 1px solid var(--tv-border);">
+            <span style="color: var(--tv-text-secondary);">Permission Caching</span>
+            <span class="tv-badge tv-badge-gold">Disabled (Live DB)</span>
+          </div>
+          <div class="d-flex justify-content-between p-2 rounded" style="background: rgba(16,23,19,0.65); border: 1px solid var(--tv-border);">
+            <span style="color: var(--tv-text-secondary);">Audit Immutability</span>
+            <span class="tv-badge tv-badge-view">ORM + PG Trigger</span>
+          </div>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="tv-feature-card">
-          <div class="fs-3 text-primary mb-2"><i class="bi bi-lightning-charge"></i></div>
-          <h3 class="h5 fw-semibold">Immediate Revocation</h3>
-          <p class="text-muted small mb-0">Revoking a recipient updates PostgreSQL immediately. Every request re-evaluates permissions in real time.</p>
+
+      <div class="tv-guarantee-list">
+        <div class="tv-guarantee-row">
+          <span class="tv-guarantee-code">G1</span>
+          <div>
+            <h3>Unauthorised Access Protection</h3>
+            <p>Backend authorization verifies authentication, document existence, ownership, or active permission on every endpoint—blocking IDOR and direct URL guessing.</p>
+          </div>
         </div>
-      </div>
-      <div class="col-md-4">
-        <div class="tv-feature-card">
-          <div class="fs-3 text-primary mb-2"><i class="bi bi-link-45deg"></i></div>
-          <h3 class="h5 fw-semibold">Hash-Chained Audit Trail</h3>
-          <p class="text-muted small mb-0">Every upload, view, download, share, revoke, and denied attempt is atomically chained with SHA-256.</p>
+        <div class="tv-guarantee-row">
+          <span class="tv-guarantee-code">G2</span>
+          <div>
+            <h3>Immediate Access Revocation</h3>
+            <p>Revocations commit directly to PostgreSQL with row locking. Subsequent requests re-evaluate database state with zero stale cache windows.</p>
+          </div>
+        </div>
+        <div class="tv-guarantee-row">
+          <span class="tv-guarantee-code">G3</span>
+          <div>
+            <h3>Permission-Level Enforcement</h3>
+            <p>VIEW-only recipients are strictly blocked from downloading original files on the backend (HTTP 403), while DOWNLOAD recipients can both view and download.</p>
+          </div>
+        </div>
+        <div class="tv-guarantee-row">
+          <span class="tv-guarantee-code">G4</span>
+          <div>
+            <h3>Owner-Only Document Control</h3>
+            <p>Only server-verified document owners (or authorized admins) can share, inspect permissions, revoke access, or delete confidential documents.</p>
+          </div>
+        </div>
+        <div class="tv-guarantee-row">
+          <span class="tv-guarantee-code">G5</span>
+          <div>
+            <h3>Tamper-Evident Audit Trail</h3>
+            <p>Critical actions and denied attempts commit atomically with SHA-256 hash chaining, serialized locks, and integrity verification.</p>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </section>
+
+<!-- Four-Step Timeline -->
+<section class="tv-section" id="how-it-works">
+  <div class="tv-container">
+    <div class="tv-section-head">
+      <span class="tv-section-kicker">Workflow</span>
+      <h2 class="tv-section-title">How TrustVault Protects Every Share</h2>
+      <p class="tv-section-desc">Four transparent steps from upload to verifiable audit accountability.</p>
+    </div>
+
+    <div class="tv-timeline">
+      <div class="tv-timeline-step">
+        <div class="tv-step-num">01</div>
+        <h3>Create Your Account</h3>
+        <p>Register with Argon2id-hashed credentials and receive an HttpOnly server-side session protected against CSRF and brute-force attacks.</p>
+      </div>
+      <div class="tv-timeline-step">
+        <div class="tv-step-num">02</div>
+        <h3>Upload Your Documents</h3>
+        <p>Files pass extension, size, and signature checks and are persisted in private storage under random UUID keys—private by default.</p>
+      </div>
+      <div class="tv-timeline-step">
+        <div class="tv-step-num">03</div>
+        <h3>Share With Trusted People</h3>
+        <p>Look up registered recipients by email and grant explicit VIEW or DOWNLOAD permissions tracked in PostgreSQL.</p>
+      </div>
+      <div class="tv-timeline-step">
+        <div class="tv-step-num">04</div>
+        <h3>Track and Control Access</h3>
+        <p>Monitor views, downloads, and denied attempts in the hash-chained audit trail and revoke any recipient instantly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-2">
+      <span class="tv-logo-text" style="font-size: 0.95rem;">TRUSTVAULT</span>
+      <span>— Secure Document Sharing System</span>
+    </div>
+    <div class="d-flex gap-3">
+      <a href="/login">Login</a>
+      <a href="/register">Register</a>
+      <a href="/docs">Swagger API</a>
+      <a href="/health">Health</a>
+    </div>
+  </div>
+</footer>
 {% endblock %}

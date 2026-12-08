@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block header_title %}Profile &amp; Session Security{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="tv-card p-4 h-100">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <span class="tv-stat-icon" style="width: 52px; height: 52px;">
+          <i data-lucide="user-check" width="24" height="24"></i>
+        </span>
+        <div>
+          <h2 class="h5 fw-bold mb-1" id="profile-username">{{ user.username }}</h2>
+          <div class="small" id="profile-email" style="color: var(--tv-accent-secondary);">{{ user.email }}</div>
+        </div>
+      </div>
+
+      <div class="d-grid gap-2 small">
+        <div class="tv-kv-row">
+          <span style="color: var(--tv-text-secondary);">Account Role</span>
+          <span class="tv-badge {% if user.role == 'ADMIN' %}tv-badge-gold{% else %}tv-badge-view{% endif %}" id="profile-role">{{ user.role }}</span>
+        </div>
+        <div class="tv-kv-row">
+          <span style="color: var(--tv-text-secondary);">User ID</span>
+          <span class="tv-hash-mono" id="profile-id">{{ user.id }}</span>
+        </div>
+        <div class="tv-kv-row">
+          <span style="color: var(--tv-text-secondary);">Account Status</span>
+          <span class="tv-badge tv-badge-view">Active</span>
+        </div>
+        <div class="tv-kv-row">
+          <span style="color: var(--tv-text-secondary);">Member Since</span>
+          <span id="profile-created">{{ user.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="tv-card p-4 h-100">
+      <h2 class="h6 fw-bold text-uppercase mb-3" style="letter-spacing: 0.06em; color: var(--tv-text-secondary);">
+        Active Session Protection
+      </h2>
+      <div class="d-grid gap-2 small mb-4">
+        <div class="tv-kv-row">
+          <span style="color: var(--tv-text-secondary);">Password Hashing</span>
+          <span class="tv-badge tv-badge-view">Argon2id</span>
+        </div>
+        <div class="tv-kv-row">
+          <span style="color: var(--tv-text-secondary);">Session Cookie</span>
+          <span class="tv-badge tv-badge-view">HttpOnly + SameSite</span>
+        </div>
+        <div class="tv-kv-row">
+          <span style="color: var(--tv-text-secondary);">CSRF Verification</span>
+          <span class="tv-badge tv-badge-gold" id="profile-csrf-status">Session-Bound Token</span>
+        </div>
+      </div>
+
+      <button type="button" class="tv-btn tv-btn-danger w-100 w-sm-auto" data-tv-logout>
+        <i data-lucide="log-out" width="16" height="16"></i> Terminate Current Session (Logout)
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,7 +1,13 @@
-/* TrustVault Client Security & API Helper (XSS-safe DOM manipulation + CSRF header injection) */
+/* TrustVault Client Security & UI Helper (XSS-safe DOM manipulation + CSRF header injection) */
 
 (function () {
   "use strict";
+
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      window.lucide.createIcons();
+    }
+  }
 
   function getCookie(name) {
     const prefix = name + "=";
@@ -15,12 +21,12 @@
     return "";
   }
 
-  function showToast(message, variant = "primary") {
+  function showToast(message, variant = "success") {
     const container = document.getElementById("tv-toast-container");
     if (!container) return;
 
     const toastEl = document.createElement("div");
-    toastEl.className = `toast align-items-center text-bg-${variant} border-0`;
+    toastEl.className = `toast align-items-center tv-toast tv-toast-${variant}`;
     toastEl.setAttribute("role", "alert");
     toastEl.setAttribute("aria-live", "assertive");
     toastEl.setAttribute("aria-atomic", "true");
@@ -116,12 +122,51 @@
 
   function createBadge(text, cls) {
     const span = document.createElement("span");
-    span.className = `badge ${cls}`;
+    span.className = `tv-badge ${cls}`;
     span.textContent = text;
     return span;
   }
 
-  function confirmAction({ title, message, confirmLabel = "Confirm", confirmClass = "btn-danger" }) {
+  function createPermissionBadge(level) {
+    if (level === "VIEW") return createBadge("VIEW", "tv-badge-view");
+    if (level === "DOWNLOAD") return createBadge("DOWNLOAD", "tv-badge-download");
+    if (level === "OWNER") return createBadge("OWNER", "tv-badge-owner");
+    return createBadge("REVOKED", "tv-badge-revoked");
+  }
+
+  function createFileTypeLabel(filename, contentType) {
+    const ext = (filename || "").split(".").pop().toUpperCase();
+    if (ext && ext.length <= 5 && ext !== filename.toUpperCase()) {
+      return ext;
+    }
+    return contentType || "FILE";
+  }
+
+  function createDocChip(filename, contentType) {
+    const wrap = document.createElement("div");
+    wrap.className = "tv-doc-chip";
+
+    const iconBox = document.createElement("span");
+    iconBox.className = "tv-doc-icon";
+    const iconEl = document.createElement("i");
+    const ct = (contentType || "").toLowerCase();
+    iconEl.setAttribute(
+      "data-lucide",
+      ct.startsWith("image/") ? "image" : ct.includes("pdf") ? "file-text" : "file-lock-2"
+    );
+    iconEl.setAttribute("width", "17");
+    iconEl.setAttribute("height", "17");
+    iconBox.appendChild(iconEl);
+
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "fw-semibold";
+    nameSpan.textContent = filename;
+
+    wrap.append(iconBox, nameSpan);
+    return wrap;
+  }
+
+  function confirmAction({ title, message, confirmLabel = "Confirm", confirmClass = "tv-btn tv-btn-danger tv-btn-sm" }) {
     return new Promise((resolve) => {
       const modalEl = document.getElementById("tv-confirm-modal");
       if (!modalEl) {
@@ -132,7 +177,7 @@
       document.getElementById("tv-confirm-message").textContent = message;
       const okBtn = document.getElementById("tv-confirm-ok");
       okBtn.textContent = confirmLabel;
-      okBtn.className = `btn ${confirmClass}`;
+      okBtn.className = confirmClass;
 
       let resolved = false;
       const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -174,14 +219,15 @@
     titleEl.textContent = filename;
     clearElement(bodyEl);
     const spinner = document.createElement("div");
-    spinner.className = "text-center py-5 text-muted";
-    spinner.textContent = "Verifying backend authorization and decrypting stream...";
+    spinner.className = "text-center py-5";
+    spinner.style.color = "var(--tv-text-secondary)";
+    spinner.textContent = "Verifying backend authorization and loading protected stream...";
     bodyEl.appendChild(spinner);
 
     if (canDownload) {
       dlBtn.classList.remove("d-none");
       dlBtn.href = `/documents/${encodeURIComponent(docId)}/download`;
-      permNote.textContent = "Permission: Download Allowed";
+      permNote.textContent = "Permission: DOWNLOAD (Original file download permitted)";
     } else {
       dlBtn.classList.add("d-none");
       dlBtn.removeAttribute("href");
@@ -220,8 +266,9 @@
         const img = document.createElement("img");
         img.src = url;
         img.alt = filename;
-        img.className = "img-fluid rounded border d-block mx-auto";
+        img.className = "img-fluid rounded d-block mx-auto";
         img.style.maxHeight = "65vh";
+        img.style.border = "1px solid var(--tv-border)";
         modalEl.addEventListener("hidden.bs.modal", () => URL.revokeObjectURL(url), { once: true });
         bodyEl.appendChild(img);
       } else if (ct.includes("pdf")) {
@@ -237,21 +284,23 @@
         bodyEl.appendChild(iframe);
       } else {
         const p = document.createElement("p");
-        p.className = "text-muted mb-0";
+        p.className = "mb-0";
+        p.style.color = "var(--tv-text-secondary)";
         p.textContent = "Inline preview is unavailable for this media type.";
         bodyEl.appendChild(p);
       }
     } catch (err) {
       clearElement(bodyEl);
       const alertDiv = document.createElement("div");
-      alertDiv.className = "alert alert-danger mb-0";
+      alertDiv.className = "tv-alert tv-alert-danger mb-0";
       alertDiv.textContent = err.message || "Failed to load document.";
       bodyEl.appendChild(alertDiv);
     }
   }
 
-  // Logout button binding
   document.addEventListener("DOMContentLoaded", () => {
+    refreshIcons();
+
     const logoutBtns = document.querySelectorAll("[data-tv-logout]");
     logoutBtns.forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -266,12 +315,16 @@
   });
 
   window.TrustVault = {
+    refreshIcons,
     apiFetch,
     showToast,
     formatBytes,
     formatDate,
     clearElement,
     createBadge,
+    createPermissionBadge,
+    createFileTypeLabel,
+    createDocChip,
     confirmAction,
     openSecureViewer,
   };

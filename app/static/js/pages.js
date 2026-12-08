@@ -4,12 +4,16 @@
   "use strict";
 
   const {
+    refreshIcons,
     apiFetch,
     showToast,
     formatBytes,
     formatDate,
     clearElement,
     createBadge,
+    createPermissionBadge,
+    createFileTypeLabel,
+    createDocChip,
     confirmAction,
     openSecureViewer,
   } = window.TrustVault;
@@ -17,19 +21,141 @@
   function showFormAlert(elId, message, type = "danger") {
     const el = document.getElementById(elId);
     if (!el) return;
-    el.className = `alert alert-${type}`;
+    el.className = `tv-alert tv-alert-${type}`;
     el.textContent = message;
   }
 
   function actionBadgeClass(action) {
-    if (action === "ACCESS_DENIED" || action === "LOGIN_FAILURE") return "text-bg-danger";
-    if (action === "DOCUMENT_REVOKE" || action === "DOCUMENT_DELETE") return "text-bg-warning";
-    if (action === "DOCUMENT_SHARE" || action === "DOCUMENT_UPLOAD") return "text-bg-primary";
-    if (action === "LOGIN_SUCCESS" || action === "USER_REGISTER") return "text-bg-success";
-    return "text-bg-secondary";
+    if (action === "ACCESS_DENIED" || action === "LOGIN_FAILURE") return "tv-badge-revoked";
+    if (action === "DOCUMENT_REVOKE" || action === "DOCUMENT_DELETE") return "tv-badge-gold";
+    if (action === "DOCUMENT_SHARE" || action === "DOCUMENT_UPLOAD") return "tv-badge-view";
+    if (action === "LOGIN_SUCCESS" || action === "USER_REGISTER") return "tv-badge-owner";
+    return "tv-badge-muted";
+  }
+
+  function bindPasswordToggle(inputId, btnId) {
+    const input = document.getElementById(inputId);
+    const btn = document.getElementById(btnId);
+    if (!input || !btn) return;
+    btn.addEventListener("click", () => {
+      const showing = input.type === "text";
+      input.type = showing ? "password" : "text";
+      clearElement(btn);
+      const icon = document.createElement("i");
+      icon.setAttribute("data-lucide", showing ? "eye" : "eye-off");
+      icon.setAttribute("width", "18");
+      icon.setAttribute("height", "18");
+      btn.appendChild(icon);
+      refreshIcons();
+    });
+  }
+
+  function initLanding() {
+    const navbar = document.getElementById("tv-landing-navbar");
+    const mobileBtn = document.getElementById("tv-mobile-nav-btn");
+    const mobileDrawer = document.getElementById("tv-mobile-drawer");
+    const navLinks = document.querySelectorAll(".tv-nav-pill[data-tv-section]");
+
+    if (navbar) {
+      const onScroll = () => {
+        navbar.classList.toggle("is-scrolled", window.scrollY > 24);
+      };
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
+
+    if (mobileBtn && mobileDrawer) {
+      const setDrawerOpen = (open) => {
+        mobileDrawer.classList.toggle("is-open", open);
+        mobileBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        clearElement(mobileBtn);
+        const icon = document.createElement("i");
+        icon.setAttribute("data-lucide", open ? "x" : "menu");
+        icon.setAttribute("width", "20");
+        icon.setAttribute("height", "20");
+        mobileBtn.appendChild(icon);
+        refreshIcons();
+      };
+
+      mobileBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setDrawerOpen(!mobileDrawer.classList.contains("is-open"));
+      });
+      mobileDrawer.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", () => setDrawerOpen(false));
+      });
+      document.addEventListener("click", (e) => {
+        if (
+          mobileDrawer.classList.contains("is-open") &&
+          !mobileDrawer.contains(e.target) &&
+          !mobileBtn.contains(e.target)
+        ) {
+          setDrawerOpen(false);
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && mobileDrawer.classList.contains("is-open")) {
+          setDrawerOpen(false);
+        }
+      });
+    }
+
+    if (navLinks.length && "IntersectionObserver" in window) {
+      const sections = ["home", "features", "security", "how-it-works"]
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              navLinks.forEach((link) => {
+                link.classList.toggle(
+                  "active",
+                  link.getAttribute("data-tv-section") === entry.target.id
+                );
+              });
+            }
+          });
+        },
+        { rootMargin: "-40% 0px -50% 0px" }
+      );
+      sections.forEach((s) => observer.observe(s));
+    }
   }
 
   function initRegister() {
+    bindPasswordToggle("reg-password", "reg-toggle-pw");
+
+    const pwInput = document.getElementById("reg-password");
+    const barsWrap = document.getElementById("reg-strength-bars");
+    const strengthLabel = document.getElementById("reg-strength-label");
+
+    if (pwInput && barsWrap && strengthLabel) {
+      const bars = barsWrap.querySelectorAll(".tv-strength-bar");
+      pwInput.addEventListener("input", () => {
+        const val = pwInput.value;
+        let score = 0;
+        if (val.length >= 10) score += 1;
+        if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score += 1;
+        if (/\d/.test(val)) score += 1;
+        if (/[^A-Za-z0-9]/.test(val) || val.length >= 14) score += 1;
+
+        const colors = ["#35443A", "#E66B67", "#E6B85C", "#A3D977", "#20C878"];
+        const labels = [
+          "Requires at least 10 characters with uppercase, lowercase, and a digit.",
+          "Weak — add uppercase, lowercase, digits, and length (10+).",
+          "Fair — closer; verify all complexity requirements are met.",
+          "Good — meets TrustVault security policy.",
+          "Strong — high-entropy Argon2id-ready password.",
+        ];
+        bars.forEach((bar, idx) => {
+          bar.style.backgroundColor = idx < score ? colors[score] : "var(--tv-border)";
+        });
+        strengthLabel.textContent = labels[score];
+        strengthLabel.style.color = score >= 3 ? "var(--tv-accent-secondary)" : score > 0 ? colors[score] : "var(--tv-text-secondary)";
+      });
+    }
+
     const form = document.getElementById("register-form");
     if (!form) return;
     form.addEventListener("submit", async (e) => {
@@ -46,7 +172,7 @@
       }
 
       btn.disabled = true;
-      btn.textContent = "Creating account...";
+      btn.textContent = "Creating Account...";
       try {
         await apiFetch("/auth/register", {
           method: "POST",
@@ -60,12 +186,14 @@
         showFormAlert("register-alert", err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Register Account";
+        btn.textContent = "Create Account";
       }
     });
   }
 
   function initLogin() {
+    bindPasswordToggle("login-password", "login-toggle-pw");
+
     const form = document.getElementById("login-form");
     if (!form) return;
     form.addEventListener("submit", async (e) => {
@@ -75,7 +203,7 @@
       const password = document.getElementById("login-password").value;
 
       btn.disabled = true;
-      btn.textContent = "Signing in...";
+      btn.textContent = "Authenticating...";
       try {
         await apiFetch("/auth/login", {
           method: "POST",
@@ -86,7 +214,7 @@
         showFormAlert("login-alert", err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Sign In";
+        btn.textContent = "Sign In to TrustVault";
       }
     });
   }
@@ -96,63 +224,132 @@
       const [owned, shared, activity] = await Promise.all([
         apiFetch("/documents/owned"),
         apiFetch("/documents/shared-with-me"),
-        apiFetch("/audit/my-activity?limit=8"),
+        apiFetch("/audit/my-activity?limit=12"),
       ]);
 
       document.getElementById("stat-owned").textContent = String(owned.length);
-      document.getElementById("stat-shared").textContent = String(shared.length);
+      document.getElementById("stat-received").textContent = String(shared.length);
 
-      let activeShares = 0;
-      const permCalls = owned.slice(0, 15).map((doc) => apiFetch(`/documents/${doc.id}/permissions`));
+      let activePermissions = 0;
+      let sharedDocCount = 0;
+      const permCalls = owned.slice(0, 20).map((doc) => apiFetch(`/documents/${doc.id}/permissions`));
       const permLists = await Promise.all(permCalls);
       permLists.forEach((list) => {
-        activeShares += list.filter((p) => p.is_active).length;
+        const activeCount = list.filter((p) => p.is_active).length;
+        if (activeCount > 0) sharedDocCount += 1;
+        activePermissions += activeCount;
       });
-      document.getElementById("stat-active-shares").textContent = String(activeShares);
+      document.getElementById("stat-shared-outbound").textContent = String(sharedDocCount);
+      document.getElementById("stat-active-shares").textContent = String(activePermissions);
 
       const badge = document.getElementById("dash-chain-badge");
       if (activity.chain_valid) {
-        badge.className = "badge text-bg-success";
-        badge.textContent = "Hash Chain Verified";
+        badge.className = "tv-badge tv-badge-view";
+        badge.textContent = "Chain Verified";
       } else {
-        badge.className = "badge text-bg-danger";
-        badge.textContent = "Chain Integrity Alert";
+        badge.className = "tv-badge tv-badge-revoked";
+        badge.textContent = "Tamper Alert";
       }
 
+      // Recent activity table
       const tbody = document.getElementById("dash-activity-body");
       clearElement(tbody);
       if (!activity.events.length) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
         td.colSpan = 4;
-        td.className = "text-center text-muted py-4";
+        td.className = "text-center py-4";
+        td.style.color = "var(--tv-text-secondary)";
         td.textContent = "No audit events recorded yet.";
         tr.appendChild(td);
         tbody.appendChild(tr);
-        return;
+      } else {
+        activity.events.slice(0, 7).forEach((ev) => {
+          const tr = document.createElement("tr");
+
+          const tdAct = document.createElement("td");
+          tdAct.appendChild(createBadge(ev.action, actionBadgeClass(ev.action)));
+
+          const tdDoc = document.createElement("td");
+          tdDoc.textContent = ev.document_name || (ev.document_id ? ev.document_id.slice(0, 8) : "—");
+
+          const tdTs = document.createElement("td");
+          tdTs.style.color = "var(--tv-text-secondary)";
+          tdTs.textContent = formatDate(ev.timestamp);
+
+          const tdHash = document.createElement("td");
+          const code = document.createElement("span");
+          code.className = "tv-hash-mono";
+          code.textContent = ev.current_hash.slice(0, 12) + "…";
+          tdHash.appendChild(code);
+
+          tr.append(tdAct, tdDoc, tdTs, tdHash);
+          tbody.appendChild(tr);
+        });
       }
 
-      activity.events.forEach((ev) => {
+      // Recently uploaded documents
+      const uploadsBody = document.getElementById("dash-recent-uploads");
+      clearElement(uploadsBody);
+      if (!owned.length) {
         const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 3;
+        td.className = "text-center py-4";
+        td.style.color = "var(--tv-text-secondary)";
+        td.textContent = "No documents uploaded yet.";
+        tr.appendChild(td);
+        uploadsBody.appendChild(tr);
+      } else {
+        owned.slice(0, 5).forEach((doc) => {
+          const tr = document.createElement("tr");
+          const tdName = document.createElement("td");
+          tdName.appendChild(createDocChip(doc.original_filename, doc.content_type));
+          const tdSize = document.createElement("td");
+          tdSize.textContent = formatBytes(doc.file_size);
+          const tdDate = document.createElement("td");
+          tdDate.style.color = "var(--tv-text-secondary)";
+          tdDate.textContent = formatDate(doc.created_at);
+          tr.append(tdName, tdSize, tdDate);
+          uploadsBody.appendChild(tr);
+        });
+      }
 
-        const tdAct = document.createElement("td");
-        tdAct.appendChild(createBadge(ev.action, actionBadgeClass(ev.action)));
+      // Recent sharing activity
+      const sharesBody = document.getElementById("dash-recent-shares");
+      clearElement(sharesBody);
+      const shareEvents = activity.events.filter(
+        (ev) => ev.action === "DOCUMENT_SHARE" || ev.action === "DOCUMENT_REVOKE"
+      );
+      if (!shareEvents.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 3;
+        td.className = "text-center py-4";
+        td.style.color = "var(--tv-text-secondary)";
+        td.textContent = "No sharing activity recorded yet.";
+        tr.appendChild(td);
+        sharesBody.appendChild(tr);
+      } else {
+        shareEvents.slice(0, 5).forEach((ev) => {
+          const tr = document.createElement("tr");
+          const tdEv = document.createElement("td");
+          tdEv.appendChild(
+            ev.action === "DOCUMENT_SHARE"
+              ? createBadge("SHARED", "tv-badge-view")
+              : createBadge("REVOKED", "tv-badge-revoked")
+          );
+          const tdDoc = document.createElement("td");
+          tdDoc.textContent = ev.document_name || "—";
+          const tdTs = document.createElement("td");
+          tdTs.style.color = "var(--tv-text-secondary)";
+          tdTs.textContent = formatDate(ev.timestamp);
+          tr.append(tdEv, tdDoc, tdTs);
+          sharesBody.appendChild(tr);
+        });
+      }
 
-        const tdDoc = document.createElement("td");
-        tdDoc.textContent = ev.document_name || (ev.document_id ? ev.document_id.slice(0, 8) : "—");
-
-        const tdTs = document.createElement("td");
-        tdTs.textContent = formatDate(ev.timestamp);
-
-        const tdHash = document.createElement("td");
-        const code = document.createElement("span");
-        code.className = "tv-hash-mono";
-        code.textContent = ev.current_hash.slice(0, 12) + "…";
-        tdHash.appendChild(code);
-
-        tr.append(tdAct, tdDoc, tdTs, tdHash);
-        tbody.appendChild(tr);
-      });
+      refreshIcons();
     } catch (err) {
       showToast(err.message || "Failed to load dashboard.", "danger");
     }
@@ -170,7 +367,8 @@
           const tr = document.createElement("tr");
           const td = document.createElement("td");
           td.colSpan = 6;
-          td.className = "text-center text-muted py-4";
+          td.className = "text-center py-5";
+          td.style.color = "var(--tv-text-secondary)";
           td.textContent = "You have not uploaded any documents yet.";
           tr.appendChild(td);
           tbody.appendChild(tr);
@@ -181,21 +379,20 @@
           const tr = document.createElement("tr");
 
           const tdName = document.createElement("td");
-          tdName.className = "fw-semibold";
-          tdName.textContent = doc.original_filename;
+          tdName.appendChild(createDocChip(doc.original_filename, doc.content_type));
 
           const tdType = document.createElement("td");
-          tdType.className = "small text-muted";
-          tdType.textContent = doc.content_type;
+          tdType.appendChild(createBadge(createFileTypeLabel(doc.original_filename, doc.content_type), "tv-badge-muted"));
 
           const tdSize = document.createElement("td");
           tdSize.textContent = formatBytes(doc.file_size);
 
           const tdOwner = document.createElement("td");
-          tdOwner.textContent = doc.owner_username;
+          tdOwner.appendChild(createPermissionBadge("OWNER"));
 
           const tdDate = document.createElement("td");
           tdDate.className = "small";
+          tdDate.style.color = "var(--tv-text-secondary)";
           tdDate.textContent = formatDate(doc.created_at);
 
           const tdActions = document.createElement("td");
@@ -203,42 +400,42 @@
 
           const viewBtn = document.createElement("button");
           viewBtn.type = "button";
-          viewBtn.className = "btn btn-sm btn-outline-primary me-1";
+          viewBtn.className = "tv-btn tv-btn-ghost tv-btn-sm me-1";
           viewBtn.textContent = "View";
           viewBtn.addEventListener("click", () =>
             openSecureViewer(doc.id, doc.original_filename, doc.content_type, true)
           );
 
           const dlLink = document.createElement("a");
-          dlLink.className = "btn btn-sm btn-outline-success me-1";
+          dlLink.className = "tv-btn tv-btn-gold tv-btn-sm me-1";
           dlLink.href = `/documents/${encodeURIComponent(doc.id)}/download`;
           dlLink.textContent = "Download";
 
           const shareLink = document.createElement("a");
-          shareLink.className = "btn btn-sm btn-outline-secondary me-1";
+          shareLink.className = "tv-btn tv-btn-primary tv-btn-sm me-1";
           shareLink.href = `/share?doc=${encodeURIComponent(doc.id)}`;
           shareLink.textContent = "Share";
 
           const manageLink = document.createElement("a");
-          manageLink.className = "btn btn-sm btn-outline-dark me-1";
+          manageLink.className = "tv-btn tv-btn-ghost tv-btn-sm me-1";
           manageLink.href = `/manage-access?doc=${encodeURIComponent(doc.id)}`;
           manageLink.textContent = "Access";
 
           const delBtn = document.createElement("button");
           delBtn.type = "button";
-          delBtn.className = "btn btn-sm btn-outline-danger";
+          delBtn.className = "tv-btn tv-btn-danger tv-btn-sm";
           delBtn.textContent = "Delete";
           delBtn.addEventListener("click", async () => {
             const ok = await confirmAction({
               title: "Delete Confidential Document",
               message: `Permanently delete "${doc.original_filename}" and revoke all active shares?`,
               confirmLabel: "Delete Document",
-              confirmClass: "btn-danger",
+              confirmClass: "tv-btn tv-btn-danger tv-btn-sm",
             });
             if (!ok) return;
             try {
               await apiFetch(`/documents/${encodeURIComponent(doc.id)}`, { method: "DELETE" });
-              showToast("Document deleted and shares revoked.", "success");
+              showToast("Document deleted and all shares revoked.", "success");
               load();
             } catch (err) {
               showToast(err.message, "danger");
@@ -249,6 +446,7 @@
           tr.append(tdName, tdType, tdSize, tdOwner, tdDate, tdActions);
           tbody.appendChild(tr);
         });
+        refreshIcons();
       } catch (err) {
         showToast(err.message, "danger");
       }
@@ -287,7 +485,7 @@
       }
       selectedFile = file;
       label.textContent = `${file.name} (${formatBytes(file.size)})`;
-      document.getElementById("upload-alert").className = "alert d-none";
+      document.getElementById("upload-alert").className = "d-none";
       submitBtn.disabled = false;
     }
 
@@ -334,11 +532,11 @@
         submitBtn.disabled = false;
         if (xhr.status >= 200 && xhr.status < 300) {
           progBar.style.width = "100%";
-          showFormAlert("upload-alert", "Document encrypted & stored privately!", "success");
-          showToast("Document uploaded securely.", "success");
+          showFormAlert("upload-alert", "Document stored securely in private storage!", "success");
+          showToast("Document uploaded privately.", "success");
           selectedFile = null;
           input.value = "";
-          label.textContent = "Click or drag a confidential file here";
+          label.textContent = "Click or drag a confidential document here";
           submitBtn.disabled = true;
         } else {
           let detail = `Upload failed (${xhr.status})`;
@@ -368,8 +566,9 @@
       if (!items.length) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.colSpan = 5;
-        td.className = "text-center text-muted py-4";
+        td.colSpan = 6;
+        td.className = "text-center py-5";
+        td.style.color = "var(--tv-text-secondary)";
         td.textContent = "No documents are currently shared with you.";
         tr.appendChild(td);
         tbody.appendChild(tr);
@@ -380,22 +579,20 @@
         const tr = document.createElement("tr");
 
         const tdName = document.createElement("td");
-        tdName.className = "fw-semibold";
-        tdName.textContent = item.original_filename;
+        tdName.appendChild(createDocChip(item.original_filename, item.content_type));
+
+        const tdType = document.createElement("td");
+        tdType.appendChild(createBadge(createFileTypeLabel(item.original_filename, item.content_type), "tv-badge-muted"));
 
         const tdBy = document.createElement("td");
         tdBy.textContent = `${item.owner_username} (${item.owner_email})`;
 
         const tdPerm = document.createElement("td");
-        tdPerm.appendChild(
-          createBadge(
-            item.permission_level,
-            item.permission_level === "DOWNLOAD" ? "text-bg-success" : "text-bg-info"
-          )
-        );
+        tdPerm.appendChild(createPermissionBadge(item.permission_level));
 
         const tdDate = document.createElement("td");
         tdDate.className = "small";
+        tdDate.style.color = "var(--tv-text-secondary)";
         tdDate.textContent = formatDate(item.shared_at);
 
         const tdActions = document.createElement("td");
@@ -404,7 +601,7 @@
         const canDownload = item.permission_level === "DOWNLOAD";
         const viewBtn = document.createElement("button");
         viewBtn.type = "button";
-        viewBtn.className = "btn btn-sm btn-outline-primary me-1";
+        viewBtn.className = "tv-btn tv-btn-ghost tv-btn-sm me-1";
         viewBtn.textContent = "View";
         viewBtn.addEventListener("click", () =>
           openSecureViewer(item.document_id, item.original_filename, item.content_type, canDownload)
@@ -413,15 +610,16 @@
 
         if (canDownload) {
           const dlLink = document.createElement("a");
-          dlLink.className = "btn btn-sm btn-outline-success";
+          dlLink.className = "tv-btn tv-btn-gold tv-btn-sm";
           dlLink.href = `/documents/${encodeURIComponent(item.document_id)}/download`;
           dlLink.textContent = "Download";
           tdActions.appendChild(dlLink);
         }
 
-        tr.append(tdName, tdBy, tdPerm, tdDate, tdActions);
+        tr.append(tdName, tdType, tdBy, tdPerm, tdDate, tdActions);
         tbody.appendChild(tr);
       });
+      refreshIcons();
     } catch (err) {
       showToast(err.message, "danger");
     }
@@ -462,12 +660,15 @@
     async function runSearch() {
       const q = searchInput.value.trim();
       clearElement(resultsBox);
+      resultsBox.className = "";
       if (q.length < 2) return;
       try {
         const users = await apiFetch(`/users/search?q=${encodeURIComponent(q)}`);
+        resultsBox.className = "tv-search-list";
         if (!users.length) {
           const empty = document.createElement("div");
-          empty.className = "list-group-item text-muted small";
+          empty.className = "p-3 small";
+          empty.style.color = "var(--tv-text-secondary)";
           empty.textContent = "No matching registered users found.";
           resultsBox.appendChild(empty);
           return;
@@ -475,14 +676,15 @@
         users.forEach((u) => {
           const item = document.createElement("button");
           item.type = "button";
-          item.className = "list-group-item list-group-item-action d-flex justify-content-between align-items-center";
+          item.className = "tv-search-item";
           const left = document.createElement("span");
           left.textContent = `${u.username} — ${u.email}`;
-          const right = createBadge("Select", "text-bg-primary");
+          const right = createBadge("Select", "tv-badge-view");
           item.append(left, right);
           item.addEventListener("click", () => {
             searchInput.value = u.email;
             clearElement(resultsBox);
+            resultsBox.className = "";
           });
           resultsBox.appendChild(item);
         });
@@ -494,7 +696,10 @@
     searchBtn.addEventListener("click", runSearch);
     searchInput.addEventListener("input", () => {
       if (searchInput.value.trim().length >= 2) runSearch();
-      else clearElement(resultsBox);
+      else {
+        clearElement(resultsBox);
+        resultsBox.className = "";
+      }
     });
 
     form.addEventListener("submit", async (e) => {
@@ -538,7 +743,8 @@
         const tr = document.createElement("tr");
         const td = document.createElement("td");
         td.colSpan = 6;
-        td.className = "text-center text-muted py-4";
+        td.className = "text-center py-5";
+        td.style.color = "var(--tv-text-secondary)";
         td.textContent = "Select a document to view permissions.";
         tr.appendChild(td);
         tbody.appendChild(tr);
@@ -552,7 +758,8 @@
           const tr = document.createElement("tr");
           const td = document.createElement("td");
           td.colSpan = 6;
-          td.className = "text-center text-muted py-4";
+          td.className = "text-center py-5";
+          td.style.color = "var(--tv-text-secondary)";
           td.textContent = "This document is private (no shares granted).";
           tr.appendChild(td);
           tbody.appendChild(tr);
@@ -570,20 +777,18 @@
           tdEmail.textContent = p.recipient_email;
 
           const tdLevel = document.createElement("td");
-          tdLevel.appendChild(
-            createBadge(
-              p.permission_level,
-              p.permission_level === "DOWNLOAD" ? "text-bg-primary" : "text-bg-info"
-            )
-          );
+          tdLevel.appendChild(createPermissionBadge(p.permission_level));
 
           const tdStatus = document.createElement("td");
           tdStatus.appendChild(
-            createBadge(p.is_active ? "ACTIVE" : "REVOKED", p.is_active ? "text-bg-success" : "text-bg-secondary")
+            p.is_active
+              ? createBadge("ACTIVE", "tv-badge-view")
+              : createBadge("REVOKED", "tv-badge-revoked")
           );
 
           const tdTime = document.createElement("td");
           tdTime.className = "small";
+          tdTime.style.color = "var(--tv-text-secondary)";
           tdTime.textContent = p.is_active ? formatDate(p.created_at) : `Revoked ${formatDate(p.revoked_at)}`;
 
           const tdAction = document.createElement("td");
@@ -591,14 +796,14 @@
           if (p.is_active) {
             const revBtn = document.createElement("button");
             revBtn.type = "button";
-            revBtn.className = "btn btn-sm btn-outline-danger";
+            revBtn.className = "tv-btn tv-btn-danger tv-btn-sm";
             revBtn.textContent = "Revoke Access";
             revBtn.addEventListener("click", async () => {
               const ok = await confirmAction({
                 title: "Revoke Document Access",
                 message: `Immediately revoke ${p.recipient_email}'s access? Subsequent requests will fail instantly.`,
                 confirmLabel: "Revoke Immediately",
-                confirmClass: "btn-danger",
+                confirmClass: "tv-btn tv-btn-danger tv-btn-sm",
               });
               if (!ok) return;
               try {
@@ -614,10 +819,7 @@
             });
             tdAction.appendChild(revBtn);
           } else {
-            const span = document.createElement("span");
-            span.className = "text-muted small";
-            span.textContent = "Revoked";
-            tdAction.appendChild(span);
+            tdAction.appendChild(createBadge("Revoked", "tv-badge-revoked"));
           }
 
           tr.append(tdUser, tdEmail, tdLevel, tdStatus, tdTime, tdAction);
@@ -675,7 +877,8 @@
         const tr = document.createElement("tr");
         const td = document.createElement("td");
         td.colSpan = 6;
-        td.className = "text-center text-muted py-4";
+        td.className = "text-center py-5";
+        td.style.color = "var(--tv-text-secondary)";
         td.textContent = "No matching audit records.";
         tr.appendChild(td);
         tbody.appendChild(tr);
@@ -698,6 +901,7 @@
         tdDoc.textContent = ev.document_name || (ev.document_id ? ev.document_id.slice(0, 8) : "—");
 
         const tdTime = document.createElement("td");
+        tdTime.style.color = "var(--tv-text-secondary)";
         tdTime.textContent = formatDate(ev.timestamp);
 
         const tdHash = document.createElement("td");
@@ -721,10 +925,10 @@
         const data = await apiFetch(url);
         cachedEvents = data.events || [];
         if (data.chain_valid) {
-          statusBadge.className = "badge text-bg-success";
+          statusBadge.className = "tv-badge tv-badge-view";
           statusBadge.textContent = "SHA-256 Chain VALID";
         } else {
-          statusBadge.className = "badge text-bg-danger";
+          statusBadge.className = "tv-badge tv-badge-revoked";
           statusBadge.textContent = "TAMPER DETECTED";
         }
         renderRows();
@@ -746,10 +950,10 @@
     function updateIntegrityUI(integrity) {
       const badge = document.getElementById("admin-chain-badge");
       if (integrity.valid) {
-        badge.className = "badge text-bg-success";
+        badge.className = "tv-badge tv-badge-view";
         badge.textContent = `VALID (${integrity.checked_records} rows)`;
       } else {
-        badge.className = "badge text-bg-danger";
+        badge.className = "tv-badge tv-badge-revoked";
         badge.textContent = "TAMPERED";
       }
     }
@@ -774,7 +978,7 @@
         const td2 = document.createElement("td");
         td2.textContent = u.email;
         const td3 = document.createElement("td");
-        td3.appendChild(createBadge(u.role, u.role === "ADMIN" ? "text-bg-danger" : "text-bg-primary"));
+        td3.appendChild(createBadge(u.role, u.role === "ADMIN" ? "tv-badge-gold" : "tv-badge-view"));
         tr.append(td1, td2, td3);
         usersBody.appendChild(tr);
       });
@@ -790,6 +994,7 @@
         const tdAction = document.createElement("td");
         tdAction.appendChild(createBadge(ev.action, actionBadgeClass(ev.action)));
         const tdTs = document.createElement("td");
+        tdTs.style.color = "var(--tv-text-secondary)";
         tdTs.textContent = formatDate(ev.timestamp);
         const tdDigest = document.createElement("td");
         const span = document.createElement("span");
@@ -808,7 +1013,7 @@
       try {
         const result = await apiFetch("/admin/audit/verify");
         updateIntegrityUI(result);
-        reportEl.className = `alert ${result.valid ? "alert-success" : "alert-danger"} mb-4`;
+        reportEl.className = `tv-alert ${result.valid ? "tv-alert-success" : "tv-alert-danger"} mb-4`;
         reportEl.textContent = result.valid
           ? `Verification passed: ${result.checked_records}/${result.total_records} records intact. Head hash: ${result.head_hash}`
           : `Verification FAILED at ID ${result.broken_at_id}: ${result.error}`;
@@ -823,6 +1028,9 @@
   document.addEventListener("DOMContentLoaded", () => {
     const page = document.body.dataset.page;
     switch (page) {
+      case "landing":
+        initLanding();
+        break;
       case "register":
         initRegister();
         break;

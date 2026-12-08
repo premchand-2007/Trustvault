@@ -111,6 +111,7 @@ def test_all_html_pages_render_and_enforce_auth(make_client):
         "/share",
         "/manage-access",
         "/audit-logs",
+        "/profile",
         "/admin-dashboard",
     )
     for path in protected_paths:

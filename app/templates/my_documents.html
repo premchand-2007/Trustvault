@@ -1,18 +1,29 @@
 {% extends "base.html" %}
 {% block header_title %}My Documents{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <p class="text-muted mb-0 small">Confidential files you own. All documents are private by default.</p>
-  <a href="/upload" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Upload Document</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <p class="mb-0 small" style="color: var(--tv-text-secondary);">
+      Confidential files you own. All uploads remain private by default until explicitly shared.
+    </p>
+  </div>
+  <div class="tv-action-bar">
+    <a href="/share" class="tv-btn tv-btn-ghost tv-btn-sm">
+      <i data-lucide="share-2" width="16" height="16"></i> Share Document
+    </a>
+    <a href="/upload" class="tv-btn tv-btn-primary tv-btn-sm">
+      <i data-lucide="plus" width="16" height="16"></i> Upload Document
+    </a>
+  </div>
 </div>
 
-<div class="tv-card p-3">
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead class="table-light">
+<div class="tv-card">
+  <div class="tv-table-wrap">
+    <table class="tv-table">
+      <thead>
         <tr>
           <th>Document Name</th>
-          <th>Type</th>
+          <th>File Type</th>
           <th>Size</th>
           <th>Owner</th>
           <th>Upload Date</th>
@@ -20,7 +31,7 @@
         </tr>
       </thead>
       <tbody id="my-docs-body">
-        <tr><td colspan="6" class="text-center text-muted py-4">Loading documents...</td></tr>
+        <tr><td colspan="6" class="text-center py-5" style="color: var(--tv-text-secondary);">Loading your documents...</td></tr>
       </tbody>
     </table>
   </div>

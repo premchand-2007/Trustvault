@@ -1,78 +1,87 @@
 {% extends "base.html" %}
 {% block header_title %}Administrator Security Console{% endblock %}
 {% block content %}
-<div class="row g-3 mb-4">
-  <div class="col-md-3">
-    <div class="tv-stat-card">
-      <div class="text-muted small fw-semibold text-uppercase">Total Users</div>
-      <div class="h2 fw-bold mt-1 mb-0" id="admin-total-users">—</div>
+<div class="tv-dashboard-stats">
+  <div class="tv-stat-card">
+    <div class="tv-stat-top">
+      <span class="tv-stat-label">Total Users</span>
+      <span class="tv-stat-icon"><i data-lucide="users" width="18" height="18"></i></span>
     </div>
+    <div class="tv-stat-value" id="admin-total-users">—</div>
   </div>
-  <div class="col-md-3">
-    <div class="tv-stat-card">
-      <div class="text-muted small fw-semibold text-uppercase">Active Documents</div>
-      <div class="h2 fw-bold mt-1 mb-0" id="admin-total-docs">—</div>
+
+  <div class="tv-stat-card">
+    <div class="tv-stat-top">
+      <span class="tv-stat-label">Active Documents</span>
+      <span class="tv-stat-icon"><i data-lucide="folder-lock" width="18" height="18"></i></span>
     </div>
+    <div class="tv-stat-value" id="admin-total-docs">—</div>
   </div>
-  <div class="col-md-3">
-    <div class="tv-stat-card">
-      <div class="text-muted small fw-semibold text-uppercase">Sharing Grants (Active/Total)</div>
-      <div class="h2 fw-bold mt-1 mb-0" id="admin-total-perms">—</div>
+
+  <div class="tv-stat-card">
+    <div class="tv-stat-top">
+      <span class="tv-stat-label">Shares (Active/Total)</span>
+      <span class="tv-stat-icon" style="color: var(--tv-highlight); background: rgba(214, 182, 106, 0.14);">
+        <i data-lucide="share-2" width="18" height="18"></i>
+      </span>
     </div>
+    <div class="tv-stat-value" id="admin-total-perms">—</div>
   </div>
-  <div class="col-md-3">
-    <div class="tv-stat-card">
-      <div class="text-muted small fw-semibold text-uppercase">Audit Chain Integrity</div>
-      <div class="mt-2 d-flex align-items-center justify-content-between">
-        <span id="admin-chain-badge" class="badge text-bg-secondary">Checking...</span>
-        <button type="button" class="btn btn-sm btn-outline-primary" id="admin-verify-btn">Verify Now</button>
-      </div>
+
+  <div class="tv-stat-card">
+    <div class="tv-stat-top">
+      <span class="tv-stat-label">Audit Chain</span>
+      <span class="tv-stat-icon"><i data-lucide="shield-check" width="18" height="18"></i></span>
+    </div>
+    <div class="d-flex align-items-center justify-content-between gap-2 mt-2">
+      <span id="admin-chain-badge" class="tv-badge tv-badge-muted">Checking...</span>
+      <button type="button" class="tv-btn tv-btn-primary tv-btn-sm" id="admin-verify-btn">Verify Now</button>
     </div>
   </div>
 </div>
 
-<div id="admin-verify-report" class="alert alert-info d-none mb-4"></div>
+<div id="admin-verify-report" class="d-none mb-4"></div>
 
-<div class="row g-4">
-  <div class="col-lg-5">
-    <div class="tv-card p-3 h-100">
-      <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Registered Users</h2>
-      <div class="table-responsive">
-        <table class="table table-sm align-middle mb-0 small">
-          <thead class="table-light">
-            <tr>
-              <th>Username</th>
-              <th>Email</th>
-              <th>Role</th>
-            </tr>
-          </thead>
-          <tbody id="admin-users-body">
-            <tr><td colspan="3" class="text-center text-muted py-3">Loading users...</td></tr>
-          </tbody>
-        </table>
-      </div>
+<div class="tv-dash-grid">
+  <div class="tv-card p-4">
+    <h2 class="h6 fw-bold text-uppercase mb-3" style="letter-spacing: 0.06em; color: var(--tv-text-secondary);">
+      Recent System Audit Events
+    </h2>
+    <div class="tv-table-wrap">
+      <table class="tv-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Actor</th>
+            <th>Action</th>
+            <th>Timestamp</th>
+            <th>Digest</th>
+          </tr>
+        </thead>
+        <tbody id="admin-audit-body">
+          <tr><td colspan="5" class="text-center py-4" style="color: var(--tv-text-secondary);">Loading events...</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
-  <div class="col-lg-7">
-    <div class="tv-card p-3 h-100">
-      <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Recent System Audit Events</h2>
-      <div class="table-responsive">
-        <table class="table table-sm table-hover align-middle mb-0 small">
-          <thead class="table-light">
-            <tr>
-              <th>ID</th>
-              <th>Actor</th>
-              <th>Action</th>
-              <th>Timestamp</th>
-              <th>Digest</th>
-            </tr>
-          </thead>
-          <tbody id="admin-audit-body">
-            <tr><td colspan="5" class="text-center text-muted py-3">Loading events...</td></tr>
-          </tbody>
-        </table>
-      </div>
+  <div class="tv-card p-4">
+    <h2 class="h6 fw-bold text-uppercase mb-3" style="letter-spacing: 0.06em; color: var(--tv-text-secondary);">
+      Registered Users
+    </h2>
+    <div class="tv-table-wrap">
+      <table class="tv-table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody id="admin-users-body">
+          <tr><td colspan="3" class="text-center py-4" style="color: var(--tv-text-secondary);">Loading users...</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </div>

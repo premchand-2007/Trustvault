@@ -3,32 +3,45 @@
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-lg-8">
-    <div class="tv-card p-4">
-      <h2 class="h5 fw-bold mb-1">Upload to Private Storage</h2>
-      <p class="text-muted small mb-4">
-        Allowed formats: <code>.pdf</code>, <code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.txt</code>, <code>.md</code>, <code>.csv</code>, <code>.json</code> (Max 10 MB).
-        Files are validated by magic signature and stored outside static web directories.
-      </p>
+    <div class="tv-card p-4 p-md-5">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <span class="tv-stat-icon" style="width: 46px; height: 46px;">
+          <i data-lucide="shield-plus" width="22" height="22"></i>
+        </span>
+        <div>
+          <h2 class="h5 fw-bold mb-1">Upload to Isolated Private Storage</h2>
+          <p class="small mb-0" style="color: var(--tv-text-secondary);">
+            Supported: <code>.pdf</code> <code>.png</code> <code>.jpg</code> <code>.jpeg</code> <code>.txt</code> <code>.md</code> <code>.csv</code> <code>.json</code> (Max 10 MB)
+          </p>
+        </div>
+      </div>
 
-      <div id="upload-alert" class="alert d-none" role="alert"></div>
+      <div id="upload-alert" class="d-none" role="alert"></div>
 
       <form id="upload-form">
         <div class="tv-dropzone mb-3" id="upload-dropzone">
-          <i class="bi bi-shield-lock fs-1 text-primary d-block mb-2"></i>
-          <div class="fw-semibold" id="upload-filename-label">Click or drag a confidential file here</div>
-          <div class="small text-muted mt-1">Default access: Private (Owner only)</div>
+          <div class="mb-2" style="color: var(--tv-accent);">
+            <i data-lucide="upload-cloud" width="40" height="40"></i>
+          </div>
+          <div class="fw-semibold" id="upload-filename-label">Click or drag a confidential document here</div>
+          <div class="small mt-1" style="color: var(--tv-text-secondary);">
+            Validated by magic signature &bull; Stored under random UUID key outside static files
+          </div>
           <input type="file" id="upload-file-input" class="d-none" accept=".pdf,.png,.jpg,.jpeg,.txt,.md,.csv,.json" />
         </div>
 
-        <div class="progress mb-3 d-none" id="upload-progress-wrap" style="height: 10px;">
-          <div class="progress-bar progress-bar-striped progress-bar-animated" id="upload-progress-bar" style="width: 0%"></div>
+        <div class="tv-progress mb-3 d-none" id="upload-progress-wrap">
+          <div class="tv-progress-bar" id="upload-progress-bar" style="width: 0%;"></div>
         </div>
 
-        <div class="d-flex justify-content-end gap-2">
-          <a href="/my-documents" class="btn btn-outline-secondary">View My Documents</a>
-          <button type="submit" class="btn btn-primary" id="upload-submit-btn" disabled>
-            <i class="bi bi-cloud-arrow-up me-1"></i>Encrypt &amp; Store Privately
-          </button>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-2">
+          <span class="tv-badge tv-badge-view">Default Access: Private (Owner Only)</span>
+          <div class="tv-action-bar flex-grow-1 justify-content-end">
+            <a href="/my-documents" class="tv-btn tv-btn-ghost">My Documents</a>
+            <button type="submit" class="tv-btn tv-btn-primary" id="upload-submit-btn" disabled>
+              <i data-lucide="lock" width="16" height="16"></i> Store Privately
+            </button>
+          </div>
         </div>
       </form>
     </div>

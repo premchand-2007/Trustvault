@@ -1,35 +1,88 @@
 {% extends "base.html" %}
-{% block body_class %}tv-auth-body{% endblock %}
 {% block body %}
-<div class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
-  <div class="card text-dark shadow-lg border-0 rounded-4 p-4 p-md-5" style="max-width: 440px; width: 100%;">
-    <div class="text-center mb-4">
-      <a href="/" class="text-decoration-none d-inline-flex align-items-center gap-2 mb-2">
-        <span class="tv-brand-icon"><i class="bi bi-shield-lock-fill"></i></span>
-        <span class="fs-4 fw-bold text-dark">TRUSTVAULT</span>
+<div class="tv-auth-split">
+  <!-- Left Cybersecurity Artwork Panel -->
+  <div class="tv-auth-visual">
+    <div class="tv-auth-visual-inner">
+      <a href="/" class="tv-logo">
+        <span class="tv-logo-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5V11.5C4 16.6 7.4 21.1 12 22.5C16.6 21.1 20 16.6 20 11.5V5.5L12 2Z" stroke="#20C878" stroke-width="2" fill="rgba(32,200,120,0.16)"/>
+            <rect x="8.5" y="11" width="7" height="5.5" rx="1.5" stroke="#A3D977" stroke-width="1.6"/>
+            <path d="M10 11V9.5C10 8.4 10.9 7.5 12 7.5C13.1 7.5 14 8.4 14 9.5V11" stroke="#D6B66A" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="tv-logo-text">TRUSTVAULT</span>
       </a>
-      <h1 class="h4 fw-bold mb-1">Sign In to TrustVault</h1>
-      <p class="text-muted small mb-0">Protected by HttpOnly sessions &amp; brute-force defense</p>
     </div>
 
-    <div id="login-alert" class="alert d-none" role="alert"></div>
-
-    <form id="login-form" novalidate>
-      <div class="mb-3">
-        <label for="login-email" class="form-label fw-medium">Email Address</label>
-        <input type="email" class="form-control" id="login-email" required placeholder="you@company.com" />
+    <div class="tv-auth-visual-inner">
+      <span class="tv-badge tv-badge-view mb-3">
+        <i data-lucide="shield-check" width="14" height="14"></i> Zero-Trust Access Control
+      </span>
+      <h2 class="h2 fw-bold mb-3">Welcome Back to Your Encrypted Document Vault.</h2>
+      <p class="mb-4" style="color: var(--tv-text-secondary); max-width: 440px;">
+        Every login creates a server-side SHA-256 hashed session with HttpOnly cookies, CSRF binding, and brute-force lockout protection.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="tv-badge tv-badge-muted">Argon2id Verified</span>
+        <span class="tv-badge tv-badge-gold">60-Min Session TTL</span>
+        <span class="tv-badge tv-badge-view">Audit Logged</span>
       </div>
-      <div class="mb-4">
-        <label for="login-password" class="form-label fw-medium">Password</label>
-        <input type="password" class="form-control" id="login-password" required />
-      </div>
-      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="login-submit-btn">
-        Sign In
-      </button>
-    </form>
+    </div>
+  </div>
 
-    <div class="text-center mt-4 small">
-      Need an account? <a href="/register" class="fw-semibold text-decoration-none">Register here</a>
+  <!-- Right Login Form -->
+  <div class="tv-auth-pane">
+    <div class="tv-auth-card">
+      <div class="d-lg-none mb-4">
+        <a href="/" class="tv-logo">
+          <span class="tv-logo-mark"><i data-lucide="shield" width="20" height="20" style="color: var(--tv-accent);"></i></span>
+          <span class="tv-logo-text">TRUSTVAULT</span>
+        </a>
+      </div>
+
+      <h1 class="h3 fw-bold mb-1">Sign In</h1>
+      <p class="small mb-4" style="color: var(--tv-text-secondary);">
+        Access your private documents and shared permissions.
+      </p>
+
+      <div id="login-alert" class="d-none" role="alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="mb-3">
+          <label for="login-email" class="tv-label">Email Address</label>
+          <input type="email" class="tv-input" id="login-email" required placeholder="you@company.com" autocomplete="email" />
+        </div>
+
+        <div class="mb-3">
+          <label for="login-password" class="tv-label">Password</label>
+          <div class="tv-input-group">
+            <input type="password" class="tv-input" id="login-password" required placeholder="Enter your password" autocomplete="current-password" />
+            <button type="button" class="tv-input-toggle" id="login-toggle-pw" aria-label="Show or hide password">
+              <i data-lucide="eye" width="18" height="18"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between mb-4 small" style="color: var(--tv-text-secondary);">
+          <span class="d-inline-flex align-items-center gap-1">
+            <i data-lucide="clock" width="14" height="14" style="color: var(--tv-accent);"></i>
+            Server-enforced 60-min session
+          </span>
+          <a href="/" class="text-decoration-none">Security overview</a>
+        </div>
+
+        <button type="submit" class="tv-btn tv-btn-primary w-100" id="login-submit-btn">
+          <span>Sign In to TrustVault</span>
+          <i data-lucide="arrow-right" width="17" height="17"></i>
+        </button>
+      </form>
+
+      <div class="text-center mt-4 small" style="color: var(--tv-text-secondary);">
+        New to TrustVault?
+        <a href="/register" class="fw-semibold text-decoration-none">Create an account</a>
+      </div>
     </div>
   </div>
 </div>

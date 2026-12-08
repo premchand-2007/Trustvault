@@ -1,44 +1,102 @@
 {% extends "base.html" %}
-{% block body_class %}tv-auth-body{% endblock %}
 {% block body %}
-<div class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
-  <div class="card text-dark shadow-lg border-0 rounded-4 p-4 p-md-5" style="max-width: 480px; width: 100%;">
-    <div class="text-center mb-4">
-      <a href="/" class="text-decoration-none d-inline-flex align-items-center gap-2 mb-2">
-        <span class="tv-brand-icon"><i class="bi bi-shield-lock-fill"></i></span>
-        <span class="fs-4 fw-bold text-dark">TRUSTVAULT</span>
+<div class="tv-auth-split">
+  <!-- Left Cybersecurity Artwork Panel -->
+  <div class="tv-auth-visual">
+    <div class="tv-auth-visual-inner">
+      <a href="/" class="tv-logo">
+        <span class="tv-logo-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5V11.5C4 16.6 7.4 21.1 12 22.5C16.6 21.1 20 16.6 20 11.5V5.5L12 2Z" stroke="#20C878" stroke-width="2" fill="rgba(32,200,120,0.16)"/>
+            <rect x="8.5" y="11" width="7" height="5.5" rx="1.5" stroke="#A3D977" stroke-width="1.6"/>
+            <path d="M10 11V9.5C10 8.4 10.9 7.5 12 7.5C13.1 7.5 14 8.4 14 9.5V11" stroke="#D6B66A" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="tv-logo-text">TRUSTVAULT</span>
       </a>
-      <h1 class="h4 fw-bold mb-1">Create Secure Account</h1>
-      <p class="text-muted small mb-0">Argon2id hashed credentials &amp; server-side sessions</p>
     </div>
 
-    <div id="register-alert" class="alert d-none" role="alert"></div>
+    <div class="tv-auth-visual-inner">
+      <span class="tv-badge tv-badge-gold mb-3">
+        <i data-lucide="key-round" width="14" height="14"></i> Argon2id Protected Registration
+      </span>
+      <h2 class="h2 fw-bold mb-3">Own Your Confidential Documents From Day One.</h2>
+      <p class="mb-4" style="color: var(--tv-text-secondary); max-width: 440px;">
+        Every uploaded document starts private by default. Grant VIEW or DOWNLOAD access selectively and revoke anytime with instant effect.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="tv-badge tv-badge-view">Private By Default</span>
+        <span class="tv-badge tv-badge-muted">Zero Public URLs</span>
+        <span class="tv-badge tv-badge-gold">Hash-Chained Audit</span>
+      </div>
+    </div>
+  </div>
 
-    <form id="register-form" novalidate>
-      <div class="mb-3">
-        <label for="reg-username" class="form-label fw-medium">Username</label>
-        <input type="text" class="form-control" id="reg-username" required minlength="3" maxlength="64" placeholder="alice_sec" />
-        <div class="form-text">3–64 characters: letters, numbers, '.', '_', '-'</div>
+  <!-- Right Registration Form -->
+  <div class="tv-auth-pane">
+    <div class="tv-auth-card">
+      <div class="d-lg-none mb-4">
+        <a href="/" class="tv-logo">
+          <span class="tv-logo-mark"><i data-lucide="shield" width="20" height="20" style="color: var(--tv-accent);"></i></span>
+          <span class="tv-logo-text">TRUSTVAULT</span>
+        </a>
       </div>
-      <div class="mb-3">
-        <label for="reg-email" class="form-label fw-medium">Email Address</label>
-        <input type="email" class="form-control" id="reg-email" required placeholder="alice@company.com" />
-      </div>
-      <div class="mb-3">
-        <label for="reg-password" class="form-label fw-medium">Password</label>
-        <input type="password" class="form-control" id="reg-password" required minlength="10" placeholder="Min 10 chars, upper, lower, digit" />
-      </div>
-      <div class="mb-4">
-        <label for="reg-confirm" class="form-label fw-medium">Confirm Password</label>
-        <input type="password" class="form-control" id="reg-confirm" required minlength="10" />
-      </div>
-      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="reg-submit-btn">
-        Register Account
-      </button>
-    </form>
 
-    <div class="text-center mt-4 small">
-      Already have an account? <a href="/login" class="fw-semibold text-decoration-none">Sign in</a>
+      <h1 class="h3 fw-bold mb-1">Create Account</h1>
+      <p class="small mb-4" style="color: var(--tv-text-secondary);">
+        Set strong credentials to initialize your TrustVault workspace.
+      </p>
+
+      <div id="register-alert" class="d-none" role="alert"></div>
+
+      <form id="register-form" novalidate>
+        <div class="mb-3">
+          <label for="reg-username" class="tv-label">Username</label>
+          <input type="text" class="tv-input" id="reg-username" required minlength="3" maxlength="64" placeholder="alice_sec" autocomplete="username" />
+          <div class="small mt-1" style="color: var(--tv-text-secondary); font-size: 0.76rem;">
+            3–64 characters: letters, numbers, '.', '_', '-'
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="reg-email" class="tv-label">Email Address</label>
+          <input type="email" class="tv-input" id="reg-email" required placeholder="alice@company.com" autocomplete="email" />
+        </div>
+
+        <div class="mb-3">
+          <label for="reg-password" class="tv-label">Password</label>
+          <div class="tv-input-group">
+            <input type="password" class="tv-input" id="reg-password" required minlength="10" placeholder="Min 10 chars, upper, lower, digit" autocomplete="new-password" />
+            <button type="button" class="tv-input-toggle" id="reg-toggle-pw" aria-label="Show or hide password">
+              <i data-lucide="eye" width="18" height="18"></i>
+            </button>
+          </div>
+          <div class="tv-strength-bars" id="reg-strength-bars">
+            <div class="tv-strength-bar"></div>
+            <div class="tv-strength-bar"></div>
+            <div class="tv-strength-bar"></div>
+            <div class="tv-strength-bar"></div>
+          </div>
+          <div class="small mt-1" id="reg-strength-label" style="color: var(--tv-text-secondary); font-size: 0.76rem;">
+            Requires at least 10 characters with uppercase, lowercase, and a digit.
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="reg-confirm" class="tv-label">Confirm Password</label>
+          <input type="password" class="tv-input" id="reg-confirm" required minlength="10" placeholder="Re-enter password" autocomplete="new-password" />
+        </div>
+
+        <button type="submit" class="tv-btn tv-btn-primary w-100" id="reg-submit-btn">
+          <span>Create Account</span>
+          <i data-lucide="user-plus" width="17" height="17"></i>
+        </button>
+      </form>
+
+      <div class="text-center mt-4 small" style="color: var(--tv-text-secondary);">
+        Already have an account?
+        <a href="/login" class="fw-semibold text-decoration-none">Sign in</a>
+      </div>
     </div>
   </div>
 </div>

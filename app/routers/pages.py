@@ -205,6 +205,23 @@ def audit_logs_page(
     )
 
 
+@router.get("/profile", response_class=HTMLResponse)
+def profile_page(
+    request: Request,
+    session_and_user: tuple[UserSession, User] | None = Depends(get_optional_session_and_user),
+) -> HTMLResponse:
+    res = _require_page_user(session_and_user)
+    if isinstance(res, RedirectResponse):
+        return res  # type: ignore[return-value]
+    return _render_app_page(
+        request,
+        "profile.html",
+        user=res,
+        active_page="profile",
+        page_title="Profile & Session Security — TrustVault",
+    )
+
+
 @router.get("/admin-dashboard", response_class=HTMLResponse)
 def admin_dashboard_page(
     request: Request,
