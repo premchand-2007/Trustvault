@@ -1,6 +1,18 @@
 {% extends "base.html" %}
 {% block header_title %}Upload Document{% endblock %}
 {% block content %}
+<section class="tv-page-intro">
+  <div>
+    <h2>Upload Confidential Document</h2>
+    <p>Files are validated by magic signature and stored privately outside static directories under random UUID keys.</p>
+  </div>
+  <div class="tv-action-bar">
+    <a href="/my-documents" class="tv-btn tv-btn-ghost tv-btn-sm">
+      <i data-lucide="folder-lock" width="16" height="16"></i> My Documents
+    </a>
+  </div>
+</section>
+
 <div class="row justify-content-center">
   <div class="col-lg-8">
     <div class="tv-card p-4 p-md-5">

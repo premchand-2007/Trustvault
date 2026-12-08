@@ -2,6 +2,35 @@
 {% block header_title %}Security Dashboard{% endblock %}
 {% block content %}
 <div class="tv-dashboard">
+  <!-- Authenticated Welcome Banner -->
+  <section class="tv-welcome-banner" aria-label="Welcome summary">
+    <div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <span class="tv-badge tv-badge-view">
+          <i data-lucide="shield-check" width="14" height="14"></i> Encrypted Workspace
+        </span>
+        {% if user %}
+        <span class="tv-badge {% if user.role == 'ADMIN' %}tv-badge-gold{% else %}tv-badge-owner{% endif %}">
+          {{ user.role }}
+        </span>
+        {% endif %}
+      </div>
+      <h2>Welcome back, {{ user.username if user else 'User' }}</h2>
+      <p>
+        {% if user %}{{ user.email }} &bull; {% endif %}
+        Private Vault Usage: <span id="dash-storage-summary" class="fw-semibold" style="color: var(--tv-accent-secondary);">Calculating...</span>
+      </p>
+    </div>
+    <div class="tv-action-bar">
+      <a href="/upload" class="tv-btn tv-btn-primary">
+        <i data-lucide="upload-cloud" width="17" height="17"></i> Upload Document
+      </a>
+      <a href="/share" class="tv-btn tv-btn-ghost">
+        <i data-lucide="share-2" width="17" height="17"></i> Share Document
+      </a>
+    </div>
+  </section>
+
   <!-- Four Statistics Cards -->
   <div class="tv-dashboard-stats">
     <div class="tv-stat-card">

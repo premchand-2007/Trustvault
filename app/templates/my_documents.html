@@ -1,11 +1,10 @@
 {% extends "base.html" %}
 {% block header_title %}My Documents{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<section class="tv-page-intro">
   <div>
-    <p class="mb-0 small" style="color: var(--tv-text-secondary);">
-      Confidential files you own. All uploads remain private by default until explicitly shared.
-    </p>
+    <h2>My Confidential Documents</h2>
+    <p>Files you own remain private by default until you explicitly grant VIEW or DOWNLOAD access.</p>
   </div>
   <div class="tv-action-bar">
     <a href="/share" class="tv-btn tv-btn-ghost tv-btn-sm">
@@ -15,7 +14,7 @@
       <i data-lucide="plus" width="16" height="16"></i> Upload Document
     </a>
   </div>
-</div>
+</section>
 
 <div class="tv-card">
   <div class="tv-table-wrap">

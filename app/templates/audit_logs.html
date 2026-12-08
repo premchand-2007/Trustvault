@@ -1,9 +1,19 @@
 {% extends "base.html" %}
 {% block header_title %}Tamper-Evident Audit Logs{% endblock %}
 {% block content %}
+<section class="tv-page-intro">
+  <div>
+    <h2>Tamper-Evident Audit Trail</h2>
+    <p>Append-only SHA-256 hash-chained records covering uploads, shares, views, downloads, revocations, and denied attempts.</p>
+  </div>
+  <div class="text-md-end">
+    <span id="audit-chain-status" class="tv-badge tv-badge-muted">Checking Chain...</span>
+  </div>
+</section>
+
 <div class="tv-card p-4 mb-4">
   <div class="row g-3 align-items-end">
-    <div class="col-md-4">
+    <div class="col-md-5">
       <label for="audit-action-filter" class="tv-label">Filter by Event Action</label>
       <select id="audit-action-filter" class="tv-select">
         <option value="">All Actions</option>
@@ -20,13 +30,9 @@
         <option value="ACCESS_DENIED">ACCESS_DENIED</option>
       </select>
     </div>
-    <div class="col-md-5">
+    <div class="col-md-7">
       <label for="audit-search-input" class="tv-label">Search Actor / Document / Digest</label>
       <input type="text" id="audit-search-input" class="tv-input" placeholder="Filter visible audit entries..." />
-    </div>
-    <div class="col-md-3 text-md-end">
-      <div class="small mb-2" style="color: var(--tv-text-secondary);">SHA-256 Chain Status</div>
-      <span id="audit-chain-status" class="tv-badge tv-badge-muted">Checking...</span>
     </div>
   </div>
 </div>

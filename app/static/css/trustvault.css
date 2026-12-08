@@ -883,13 +883,28 @@ code {
    ========================================================================== */
 .tv-footer {
   position: relative;
-  background: linear-gradient(180deg, var(--tv-bg-secondary) 0%, #070C09 100%);
-  border-top: 1px solid rgba(0, 212, 122, 0.36);
-  box-shadow: 0 -10px 32px rgba(0, 212, 122, 0.08);
+  background:
+    radial-gradient(circle at 18% 0%, rgba(0, 212, 122, 0.12), transparent 46%),
+    linear-gradient(180deg, #111D14 0%, #09100B 60%, #060B08 100%);
+  border-top: 1px solid rgba(0, 212, 122, 0.42);
+  box-shadow: 0 -12px 36px rgba(0, 212, 122, 0.09);
   padding: clamp(2.25rem, 4vw, 3.25rem) clamp(1rem, 3vw, 1.75rem) 1.5rem;
   color: var(--tv-text-secondary);
   font-size: 0.89rem;
   margin-top: auto;
+  width: 100%;
+}
+
+.tv-footer::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--tv-accent-bright), var(--tv-accent), transparent);
+  opacity: 0.75;
+  pointer-events: none;
 }
 
 .tv-footer-inner {
@@ -899,9 +914,9 @@ code {
 
 .tv-footer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(1.5rem, 3.5vw, 2.75rem);
-  padding-bottom: 2rem;
+  padding-bottom: 1.85rem;
   border-bottom: 1px solid var(--tv-border);
 }
 
@@ -911,46 +926,64 @@ code {
 
 .tv-footer-desc {
   color: var(--tv-text-secondary);
-  max-width: 390px;
-  margin: 0.85rem 0 1rem;
-  font-size: 0.9rem;
+  max-width: 360px;
+  margin: 0.9rem 0 0;
+  font-size: 0.91rem;
+  line-height: 1.65;
 }
 
 .tv-footer-heading {
   font-family: var(--tv-font-display);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   color: var(--tv-accent-secondary);
-  margin: 0 0 0.9rem;
+  margin: 0 0 0.95rem;
 }
 
 .tv-footer-nav {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.45rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
 .tv-footer-link {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   color: var(--tv-text-secondary);
   text-decoration: none;
-  padding: 0.25rem 0;
+  padding: 0.3rem 0;
   font-size: 0.9rem;
   cursor: pointer;
   transition: color 0.18s ease, transform 0.18s ease;
 }
 
+.tv-footer-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.1rem;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--tv-accent), var(--tv-accent-bright));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.22s ease;
+}
+
 .tv-footer-link:hover {
   color: var(--tv-accent-bright);
-  transform: translateX(3px);
+  transform: translateX(4px);
+}
+
+.tv-footer-link:hover::after {
+  transform: scaleX(1);
 }
 
 .tv-footer-highlights {
@@ -959,15 +992,15 @@ code {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.58rem;
 }
 
 .tv-footer-highlight-item {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.6rem;
   color: var(--tv-text-main);
-  font-size: 0.88rem;
+  font-size: 0.89rem;
 }
 
 .tv-footer-highlight-dot {
@@ -975,7 +1008,7 @@ code {
   height: 7px;
   border-radius: 50%;
   background: var(--tv-accent);
-  box-shadow: 0 0 8px rgba(0, 212, 122, 0.55);
+  box-shadow: 0 0 10px rgba(0, 212, 122, 0.65);
   flex-shrink: 0;
 }
 
@@ -991,7 +1024,7 @@ code {
 }
 
 .tv-footer-tagline {
-  color: var(--tv-accent-secondary);
+  color: var(--tv-accent-bright);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -999,8 +1032,15 @@ code {
 /* ==========================================================================
    SPLIT-SCREEN AUTHENTICATION PAGES (Login & Register)
    ========================================================================== */
-.tv-auth-split {
+.tv-auth-page {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--tv-bg-primary);
+}
+
+.tv-auth-split {
+  flex: 1 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   background: var(--tv-bg-primary);
@@ -1139,11 +1179,16 @@ code {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background:
+    radial-gradient(circle at 88% 4%, rgba(0, 212, 122, 0.10), transparent 36%),
+    radial-gradient(circle at 12% 24%, rgba(20, 83, 45, 0.14), transparent 42%),
+    var(--tv-bg-primary);
 }
 
 .tv-topbar {
-  background: rgba(17, 29, 20, 0.9);
-  backdrop-filter: blur(12px);
+  background: rgba(11, 18, 13, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--tv-border);
   padding: 0.85rem var(--tv-space-page);
   display: flex;
@@ -1162,6 +1207,41 @@ code {
   margin: 0;
 }
 
+.tv-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  background: var(--tv-bg-card);
+  border: 1px solid var(--tv-border);
+  color: var(--tv-text-main);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.tv-user-pill:hover {
+  border-color: var(--tv-accent);
+  background: rgba(0, 212, 122, 0.1);
+  color: var(--tv-accent-bright);
+}
+
+.tv-user-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--tv-accent), var(--tv-deep-green));
+  color: #06110B;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+}
+
 .tv-sidebar-toggle {
   display: none;
   align-items: center;
@@ -1173,10 +1253,42 @@ code {
 .tv-content {
   padding: var(--tv-space-page);
   flex: 1 0 auto;
-  max-width: 1440px;
+  max-width: 1280px;
   width: 100%;
   min-width: 0;
   margin: 0 auto;
+}
+
+/* Unified Welcome Banner & Authenticated Page Intro */
+.tv-welcome-banner,
+.tv-page-intro {
+  background:
+    radial-gradient(circle at 92% 20%, rgba(0, 212, 122, 0.16), transparent 46%),
+    linear-gradient(135deg, var(--tv-bg-card) 0%, var(--tv-bg-secondary) 100%);
+  border: 1px solid var(--tv-border);
+  border-radius: var(--tv-radius-md);
+  padding: clamp(1.1rem, 2.4vw, 1.65rem);
+  margin-bottom: 1.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  box-shadow: var(--tv-shadow-card);
+}
+
+.tv-welcome-banner h2,
+.tv-page-intro h2 {
+  font-size: clamp(1.2rem, 1.8vw, 1.65rem);
+  font-weight: 800;
+  margin: 0 0 0.25rem;
+}
+
+.tv-welcome-banner p,
+.tv-page-intro p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--tv-text-secondary);
 }
 
 /* ==========================================================================
@@ -1757,6 +1869,9 @@ code {
   .tv-timeline,
   .tv-footer-grid {
     grid-template-columns: 1fr;
+  }
+  .tv-footer-link {
+    min-height: 40px;
   }
   .tv-timeline {
     padding-left: 1rem;

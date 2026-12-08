@@ -92,6 +92,12 @@
           <h1 class="tv-topbar-title text-truncate">{% block header_title %}TrustVault{% endblock %}</h1>
         </div>
         <div class="d-flex align-items-center gap-2 tv-topbar-actions">
+          {% if user %}
+          <a href="/profile" class="tv-user-pill" title="View Profile">
+            <span class="tv-user-avatar" aria-hidden="true">{{ user.username[0] }}</span>
+            <span class="text-truncate" style="max-width: 120px;">{{ user.username }}</span>
+          </a>
+          {% endif %}
           <span class="tv-badge tv-badge-view">
             <i data-lucide="shield-check" width="14" height="14"></i> G1–G5 Active
           </span>
@@ -115,17 +121,43 @@
       <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     <div class="offcanvas-body d-flex flex-column gap-1">
-      <a href="/dashboard" class="tv-sidebar-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
-      <a href="/my-documents" class="tv-sidebar-link {% if active_page == 'my-documents' %}active{% endif %}">My Documents</a>
-      <a href="/shared-with-me" class="tv-sidebar-link {% if active_page == 'shared-with-me' %}active{% endif %}">Shared With Me</a>
-      <a href="/upload" class="tv-sidebar-link {% if active_page == 'upload' %}active{% endif %}">Upload Document</a>
-      <a href="/manage-access" class="tv-sidebar-link {% if active_page in ('manage-access', 'share') %}active{% endif %}">Manage Sharing</a>
-      <a href="/audit-logs" class="tv-sidebar-link {% if active_page == 'audit-logs' %}active{% endif %}">Audit Logs</a>
-      <a href="/profile" class="tv-sidebar-link {% if active_page == 'profile' %}active{% endif %}">Profile</a>
+      <a href="/dashboard" class="tv-sidebar-link {% if active_page == 'dashboard' %}active{% endif %}">
+        <i data-lucide="layout-dashboard" width="18" height="18"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="/my-documents" class="tv-sidebar-link {% if active_page == 'my-documents' %}active{% endif %}">
+        <i data-lucide="folder-lock" width="18" height="18"></i>
+        <span>My Documents</span>
+      </a>
+      <a href="/shared-with-me" class="tv-sidebar-link {% if active_page == 'shared-with-me' %}active{% endif %}">
+        <i data-lucide="users" width="18" height="18"></i>
+        <span>Shared With Me</span>
+      </a>
+      <a href="/upload" class="tv-sidebar-link {% if active_page == 'upload' %}active{% endif %}">
+        <i data-lucide="upload-cloud" width="18" height="18"></i>
+        <span>Upload Document</span>
+      </a>
+      <a href="/manage-access" class="tv-sidebar-link {% if active_page in ('manage-access', 'share') %}active{% endif %}">
+        <i data-lucide="share-2" width="18" height="18"></i>
+        <span>Manage Sharing</span>
+      </a>
+      <a href="/audit-logs" class="tv-sidebar-link {% if active_page == 'audit-logs' %}active{% endif %}">
+        <i data-lucide="file-check-2" width="18" height="18"></i>
+        <span>Audit Logs</span>
+      </a>
+      <a href="/profile" class="tv-sidebar-link {% if active_page == 'profile' %}active{% endif %}">
+        <i data-lucide="user-check" width="18" height="18"></i>
+        <span>Profile</span>
+      </a>
       {% if user and user.role == 'ADMIN' %}
-      <a href="/admin-dashboard" class="tv-sidebar-link {% if active_page == 'admin-dashboard' %}active{% endif %}">Admin Console</a>
+      <a href="/admin-dashboard" class="tv-sidebar-link {% if active_page == 'admin-dashboard' %}active{% endif %}">
+        <i data-lucide="shield-alert" width="18" height="18"></i>
+        <span>Admin Console</span>
+      </a>
       {% endif %}
-      <button type="button" class="tv-btn tv-btn-danger mt-3" data-tv-logout>Logout</button>
+      <button type="button" class="tv-btn tv-btn-danger mt-3" data-tv-logout>
+        <i data-lucide="log-out" width="16" height="16"></i> Logout
+      </button>
       {% if user %}
       <div class="mt-auto pt-3 border-top small" style="border-color: var(--tv-border) !important; color: var(--tv-text-secondary);">
         <div class="fw-semibold text-truncate" style="color: var(--tv-text-main);">{{ user.username }}</div>

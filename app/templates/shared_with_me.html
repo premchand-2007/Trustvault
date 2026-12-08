@@ -1,11 +1,17 @@
 {% extends "base.html" %}
 {% block header_title %}Shared With Me{% endblock %}
 {% block content %}
-<div class="mb-4">
-  <p class="small mb-0" style="color: var(--tv-text-secondary);">
-    Documents explicitly shared with your account. Every preview and download verifies live PostgreSQL permissions.
-  </p>
-</div>
+<section class="tv-page-intro">
+  <div>
+    <h2>Documents Shared With You</h2>
+    <p>Every view and download request verifies active PostgreSQL permissions in real time.</p>
+  </div>
+  <div class="tv-action-bar">
+    <a href="/dashboard" class="tv-btn tv-btn-ghost tv-btn-sm">
+      <i data-lucide="layout-dashboard" width="16" height="16"></i> Dashboard
+    </a>
+  </div>
+</section>
 
 <div class="tv-card">
   <div class="tv-table-wrap">

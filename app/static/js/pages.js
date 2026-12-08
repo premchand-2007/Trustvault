@@ -230,6 +230,12 @@
       document.getElementById("stat-owned").textContent = String(owned.length);
       document.getElementById("stat-received").textContent = String(shared.length);
 
+      const storageSummaryEl = document.getElementById("dash-storage-summary");
+      if (storageSummaryEl) {
+        const totalBytes = owned.reduce((acc, doc) => acc + (Number(doc.file_size) || 0), 0);
+        storageSummaryEl.textContent = `${owned.length} file${owned.length === 1 ? "" : "s"} (${formatBytes(totalBytes)})`;
+      }
+
       let activePermissions = 0;
       let sharedDocCount = 0;
       const permCalls = owned.slice(0, 20).map((doc) => apiFetch(`/documents/${doc.id}/permissions`));

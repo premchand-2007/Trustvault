@@ -1,6 +1,18 @@
 {% extends "base.html" %}
 {% block header_title %}Profile &amp; Session Security{% endblock %}
 {% block content %}
+<section class="tv-page-intro">
+  <div>
+    <h2>Identity &amp; Session Security</h2>
+    <p>Authenticated server-side session overview for {{ user.username }}.</p>
+  </div>
+  <div>
+    <span class="tv-badge {% if user.role == 'ADMIN' %}tv-badge-gold{% else %}tv-badge-view{% endif %}">
+      {{ user.role }} ACCOUNT
+    </span>
+  </div>
+</section>
+
 <div class="row g-4">
   <div class="col-lg-6">
     <div class="tv-card p-4 h-100">

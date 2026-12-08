@@ -1,6 +1,18 @@
 {% extends "base.html" %}
 {% block header_title %}Share Document{% endblock %}
 {% block content %}
+<section class="tv-page-intro">
+  <div>
+    <h2>Share Document Access</h2>
+    <p>Grant explicit VIEW or DOWNLOAD access to verified registered users. Only owners can share.</p>
+  </div>
+  <div class="tv-action-bar">
+    <a href="/manage-access" class="tv-btn tv-btn-ghost tv-btn-sm">
+      <i data-lucide="user-x" width="16" height="16"></i> Manage Sharing
+    </a>
+  </div>
+</section>
+
 <div class="row justify-content-center">
   <div class="col-lg-8">
     <div class="tv-card p-4 p-md-5">
