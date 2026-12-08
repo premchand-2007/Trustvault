@@ -1,123 +1,124 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice">
   <defs>
-    <radialGradient id="bgGlow1" cx="72%" cy="42%" r="58%">
-      <stop offset="0%" stop-color="#20C878" stop-opacity="0.22"/>
-      <stop offset="45%" stop-color="#19231D" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#101713" stop-opacity="1"/>
+    <radialGradient id="bgGlowCenter" cx="62%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#00D47A" stop-opacity="0.34"/>
+      <stop offset="38%" stop-color="#14532D" stop-opacity="0.52"/>
+      <stop offset="78%" stop-color="#111D14" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#0B120D" stop-opacity="1"/>
     </radialGradient>
-    <radialGradient id="bgGlow2" cx="22%" cy="78%" r="52%">
-      <stop offset="0%" stop-color="#A3D977" stop-opacity="0.10"/>
-      <stop offset="60%" stop-color="#101713" stop-opacity="0"/>
+    <radialGradient id="bgGlowLeft" cx="24%" cy="72%" r="48%">
+      <stop offset="0%" stop-color="#A5E66B" stop-opacity="0.14"/>
+      <stop offset="65%" stop-color="#0B120D" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="shieldAura" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#20C878" stop-opacity="0.34"/>
-      <stop offset="55%" stop-color="#20C878" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#101713" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#32F58A" stop-opacity="0.48"/>
+      <stop offset="50%" stop-color="#00D47A" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0B120D" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="shieldStroke" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#A3D977"/>
-      <stop offset="50%" stop-color="#20C878"/>
+      <stop offset="0%" stop-color="#32F58A"/>
+      <stop offset="55%" stop-color="#00D47A"/>
       <stop offset="100%" stop-color="#D6B66A"/>
     </linearGradient>
     <linearGradient id="cardSurface" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#202C24" stop-opacity="0.88"/>
-      <stop offset="100%" stop-color="#101713" stop-opacity="0.72"/>
+      <stop offset="0%" stop-color="#18261B" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#0B120D" stop-opacity="0.80"/>
     </linearGradient>
     <linearGradient id="lineFade" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#20C878" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#20C878" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#A3D977" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#00D47A" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#32F58A" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#A5E66B" stop-opacity="0"/>
     </linearGradient>
-    <pattern id="secGrid" width="64" height="64" patternUnits="userSpaceOnUse">
-      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#35443A" stroke-width="0.7" stroke-opacity="0.28"/>
+    <pattern id="secGrid" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M 56 0 L 0 0 0 56" fill="none" stroke="#294432" stroke-width="0.9" stroke-opacity="0.45"/>
     </pattern>
   </defs>
 
-  <!-- Base Dark Forest Canvas -->
-  <rect width="1920" height="1080" fill="#101713"/>
+  <!-- Deep Forest Obsidian Canvas -->
+  <rect width="1920" height="1080" fill="#0B120D"/>
   <rect width="1920" height="1080" fill="url(#secGrid)"/>
-  <rect width="1920" height="1080" fill="url(#bgGlow1)"/>
-  <rect width="1920" height="1080" fill="url(#bgGlow2)"/>
+  <rect width="1920" height="1080" fill="url(#bgGlowCenter)"/>
+  <rect width="1920" height="1080" fill="url(#bgGlowLeft)"/>
 
-  <!-- Subtle Cryptographic Network Filaments -->
-  <g stroke="#35443A" stroke-width="1.2" opacity="0.65" fill="none">
-    <path d="M 180 210 L 520 340 L 890 250 L 1320 470 L 1710 310"/>
-    <path d="M 110 780 L 470 670 L 830 820 L 1320 470 L 1640 790"/>
-    <path d="M 890 250 L 1060 660 L 1320 470"/>
-    <path d="M 1320 470 L 1540 160"/>
-    <path d="M 520 340 L 470 670"/>
+  <!-- Cryptographic Network Filaments across center & right -->
+  <g stroke="#294432" stroke-width="1.5" opacity="0.85" fill="none">
+    <path d="M 140 220 L 490 340 L 840 260 L 1220 480 L 1680 300"/>
+    <path d="M 120 790 L 460 660 L 820 800 L 1220 480 L 1640 780"/>
+    <path d="M 840 260 L 980 650 L 1220 480"/>
+    <path d="M 1220 480 L 1500 170"/>
+    <path d="M 490 340 L 460 660"/>
   </g>
-  <g stroke="url(#lineFade)" stroke-width="1.8" fill="none">
-    <path d="M 620 470 C 860 390, 1080 540, 1320 470"/>
-    <path d="M 940 760 C 1100 640, 1210 560, 1320 470"/>
-  </g>
-
-  <!-- Network Nodes -->
-  <g fill="#20C878" opacity="0.75">
-    <circle cx="520" cy="340" r="4"/>
-    <circle cx="890" cy="250" r="5"/>
-    <circle cx="470" cy="670" r="4"/>
-    <circle cx="1060" cy="660" r="4"/>
-    <circle cx="1710" cy="310" r="4.5"/>
-    <circle cx="1640" cy="790" r="4"/>
-  </g>
-  <g fill="#D6B66A" opacity="0.7">
-    <circle cx="830" cy="820" r="3.5"/>
-    <circle cx="1540" cy="160" r="3.5"/>
-    <circle cx="180" cy="210" r="3"/>
+  <g stroke="url(#lineFade)" stroke-width="2.2" fill="none">
+    <path d="M 540 480 C 780 390, 990 550, 1220 480"/>
+    <path d="M 790 770 C 960 640, 1100 550, 1220 480"/>
   </g>
 
-  <!-- Concentric Shield Rings on Right -->
-  <circle cx="1360" cy="500" r="420" fill="url(#shieldAura)"/>
-  <circle cx="1360" cy="500" r="340" fill="none" stroke="#35443A" stroke-width="1" stroke-dasharray="6 10" opacity="0.7"/>
-  <circle cx="1360" cy="500" r="260" fill="none" stroke="#20C878" stroke-width="1.2" stroke-opacity="0.28"/>
-  <circle cx="1360" cy="500" r="190" fill="none" stroke="#A3D977" stroke-width="1" stroke-dasharray="3 8" stroke-opacity="0.32"/>
+  <!-- Glowing Network Nodes -->
+  <g fill="#32F58A" opacity="0.85">
+    <circle cx="490" cy="340" r="4.5"/>
+    <circle cx="840" cy="260" r="5.5"/>
+    <circle cx="460" cy="660" r="4.5"/>
+    <circle cx="980" cy="650" r="5"/>
+    <circle cx="1680" cy="300" r="5"/>
+    <circle cx="1640" cy="780" r="4.5"/>
+  </g>
+  <g fill="#D6B66A" opacity="0.85">
+    <circle cx="820" cy="800" r="4"/>
+    <circle cx="1500" cy="170" r="4"/>
+    <circle cx="670" cy="460" r="3.5"/>
+  </g>
+
+  <!-- Concentric Shield Aura (positioned at x=1220 so visible on both desktop & portrait mobile) -->
+  <circle cx="1220" cy="480" r="430" fill="url(#shieldAura)"/>
+  <circle cx="1220" cy="480" r="350" fill="none" stroke="#294432" stroke-width="1.3" stroke-dasharray="6 10" opacity="0.9"/>
+  <circle cx="1220" cy="480" r="270" fill="none" stroke="#00D47A" stroke-width="1.6" stroke-opacity="0.45"/>
+  <circle cx="1220" cy="480" r="195" fill="none" stroke="#A5E66B" stroke-width="1.3" stroke-dasharray="4 8" stroke-opacity="0.5"/>
 
   <!-- Encrypted Document Layer Cards -->
-  <g transform="translate(1030, 260) rotate(-6)">
-    <rect width="260" height="320" rx="18" fill="url(#cardSurface)" stroke="#35443A" stroke-width="1.5"/>
-    <rect x="24" y="28" width="88" height="12" rx="6" fill="#20C878" fill-opacity="0.45"/>
-    <rect x="24" y="60" width="205" height="8" rx="4" fill="#A6B2A7" fill-opacity="0.25"/>
-    <rect x="24" y="82" width="175" height="8" rx="4" fill="#A6B2A7" fill-opacity="0.18"/>
-    <rect x="24" y="104" width="190" height="8" rx="4" fill="#A6B2A7" fill-opacity="0.18"/>
-    <rect x="24" y="148" width="212" height="90" rx="10" fill="#101713" fill-opacity="0.6" stroke="#35443A"/>
-    <rect x="40" y="168" width="120" height="8" rx="4" fill="#D6B66A" fill-opacity="0.55"/>
-    <rect x="40" y="190" width="168" height="7" rx="3.5" fill="#20C878" fill-opacity="0.3"/>
-    <rect x="40" y="210" width="142" height="7" rx="3.5" fill="#A3D977" fill-opacity="0.25"/>
-    <circle cx="215" cy="278" r="16" fill="#20C878" fill-opacity="0.18" stroke="#20C878" stroke-opacity="0.6"/>
+  <g transform="translate(880, 230) rotate(-6)">
+    <rect width="265" height="330" rx="18" fill="url(#cardSurface)" stroke="#294432" stroke-width="1.8"/>
+    <rect x="24" y="28" width="96" height="12" rx="6" fill="#00D47A" fill-opacity="0.65"/>
+    <rect x="24" y="60" width="208" height="8" rx="4" fill="#AAB8AC" fill-opacity="0.32"/>
+    <rect x="24" y="82" width="178" height="8" rx="4" fill="#AAB8AC" fill-opacity="0.24"/>
+    <rect x="24" y="104" width="192" height="8" rx="4" fill="#AAB8AC" fill-opacity="0.24"/>
+    <rect x="24" y="148" width="216" height="94" rx="10" fill="#0B120D" fill-opacity="0.72" stroke="#294432"/>
+    <rect x="40" y="168" width="124" height="8" rx="4" fill="#D6B66A" fill-opacity="0.72"/>
+    <rect x="40" y="190" width="170" height="7" rx="3.5" fill="#32F58A" fill-opacity="0.48"/>
+    <rect x="40" y="210" width="144" height="7" rx="3.5" fill="#A5E66B" fill-opacity="0.42"/>
+    <circle cx="218" cy="282" r="17" fill="#00D47A" fill-opacity="0.24" stroke="#32F58A" stroke-opacity="0.75"/>
   </g>
 
-  <g transform="translate(1430, 420) rotate(5)">
-    <rect width="250" height="300" rx="18" fill="url(#cardSurface)" stroke="#35443A" stroke-width="1.5"/>
-    <rect x="24" y="28" width="110" height="12" rx="6" fill="#D6B66A" fill-opacity="0.55"/>
-    <rect x="24" y="58" width="195" height="8" rx="4" fill="#A6B2A7" fill-opacity="0.22"/>
-    <rect x="24" y="80" width="160" height="8" rx="4" fill="#A6B2A7" fill-opacity="0.16"/>
-    <rect x="24" y="114" width="202" height="110" rx="10" fill="#101713" fill-opacity="0.65" stroke="#35443A"/>
-    <path d="M 48 188 L 88 158 L 122 176 L 166 142 L 202 162" fill="none" stroke="#20C878" stroke-width="2.2" stroke-opacity="0.7"/>
-    <rect x="24" y="246" width="90" height="22" rx="11" fill="#20C878" fill-opacity="0.22" stroke="#20C878" stroke-opacity="0.6"/>
+  <g transform="translate(1310, 405) rotate(5)">
+    <rect width="255" height="310" rx="18" fill="url(#cardSurface)" stroke="#294432" stroke-width="1.8"/>
+    <rect x="24" y="28" width="114" height="12" rx="6" fill="#D6B66A" fill-opacity="0.68"/>
+    <rect x="24" y="58" width="198" height="8" rx="4" fill="#AAB8AC" fill-opacity="0.28"/>
+    <rect x="24" y="80" width="164" height="8" rx="4" fill="#AAB8AC" fill-opacity="0.20"/>
+    <rect x="24" y="116" width="204" height="112" rx="10" fill="#0B120D" fill-opacity="0.74" stroke="#294432"/>
+    <path d="M 48 190 L 88 158 L 122 176 L 166 142 L 204 162" fill="none" stroke="#32F58A" stroke-width="2.5" stroke-opacity="0.85"/>
+    <rect x="24" y="250" width="96" height="22" rx="11" fill="#00D47A" fill-opacity="0.28" stroke="#32F58A" stroke-opacity="0.75"/>
   </g>
 
   <!-- Central Glowing Emerald Shield & Lock -->
-  <g transform="translate(1360, 500)">
-    <path d="M 0 -132 L 106 -88 L 106 8 C 106 78 60 128 0 156 C -60 128 -106 78 -106 8 L -106 -88 Z"
-          fill="#19231D" fill-opacity="0.92" stroke="url(#shieldStroke)" stroke-width="3"/>
-    <path d="M 0 -106 L 82 -70 L 82 6 C 82 62 46 102 0 126 C -46 102 -82 62 -82 6 L -82 -70 Z"
-          fill="#101713" fill-opacity="0.85" stroke="#35443A" stroke-width="1.4"/>
+  <g transform="translate(1220, 480)">
+    <path d="M 0 -138 L 110 -92 L 110 8 C 110 80 62 132 0 162 C -62 132 -110 80 -110 8 L -110 -92 Z"
+          fill="#111D14" fill-opacity="0.94" stroke="url(#shieldStroke)" stroke-width="3.5"/>
+    <path d="M 0 -110 L 85 -72 L 85 6 C 85 64 48 106 0 130 C -48 106 -85 64 -85 6 L -85 -72 Z"
+          fill="#0B120D" fill-opacity="0.88" stroke="#294432" stroke-width="1.6"/>
     <!-- Padlock inside shield -->
-    <path d="M -22 -14 L -22 -32 A 22 22 0 0 1 22 -32 L 22 -14" fill="none" stroke="#A3D977" stroke-width="4.5" stroke-linecap="round"/>
-    <rect x="-34" y="-14" width="68" height="54" rx="12" fill="#20C878" fill-opacity="0.18" stroke="#20C878" stroke-width="2.8"/>
-    <circle cx="0" cy="9" r="7" fill="#D6B66A"/>
-    <path d="M 0 15 L 0 26" stroke="#D6B66A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M -23 -15 L -23 -34 A 23 23 0 0 1 23 -34 L 23 -15" fill="none" stroke="#A5E66B" stroke-width="4.8" stroke-linecap="round"/>
+    <rect x="-35" y="-15" width="70" height="56" rx="12" fill="#00D47A" fill-opacity="0.22" stroke="#32F58A" stroke-width="3"/>
+    <circle cx="0" cy="9" r="7.5" fill="#D6B66A"/>
+    <path d="M 0 15 L 0 27" stroke="#D6B66A" stroke-width="4.2" stroke-linecap="round"/>
   </g>
 
   <!-- Ambient Digital Particles -->
-  <g fill="#20C878" opacity="0.45">
-    <circle cx="980" cy="180" r="2.5"/><circle cx="1160" cy="130" r="2"/><circle cx="1520" cy="240" r="2.5"/>
-    <circle cx="1690" cy="520" r="2"/><circle cx="1210" cy="860" r="2.5"/><circle cx="940" cy="610" r="2"/>
-    <circle cx="710" cy="190" r="2"/><circle cx="340" cy="880" r="2.5"/><circle cx="1810" cy="640" r="2"/>
+  <g fill="#32F58A" opacity="0.6">
+    <circle cx="920" cy="170" r="3"/><circle cx="1100" cy="120" r="2.5"/><circle cx="1440" cy="230" r="3"/>
+    <circle cx="1640" cy="520" r="2.5"/><circle cx="1140" cy="850" r="3"/><circle cx="880" cy="610" r="2.5"/>
+    <circle cx="690" cy="195" r="2.5"/><circle cx="340" cy="870" r="3"/><circle cx="1790" cy="630" r="2.5"/>
   </g>
-  <g fill="#A3D977" opacity="0.35">
-    <circle cx="1090" cy="760" r="2"/><circle cx="1440" cy="210" r="2"/><circle cx="1770" cy="430" r="2.5"/>
-    <circle cx="790" cy="480" r="2"/><circle cx="240" cy="440" r="2"/>
+  <g fill="#A5E66B" opacity="0.5">
+    <circle cx="1040" cy="760" r="2.5"/><circle cx="1370" cy="210" r="2.5"/><circle cx="1740" cy="430" r="3"/>
+    <circle cx="760" cy="480" r="2.5"/><circle cx="240" cy="440" r="2.5"/>
   </g>
 </svg>

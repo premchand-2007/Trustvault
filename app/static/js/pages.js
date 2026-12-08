@@ -140,7 +140,7 @@
         if (/\d/.test(val)) score += 1;
         if (/[^A-Za-z0-9]/.test(val) || val.length >= 14) score += 1;
 
-        const colors = ["#35443A", "#E66B67", "#E6B85C", "#A3D977", "#20C878"];
+        const colors = ["#294432", "#E66B67", "#E6B85C", "#A5E66B", "#00D47A"];
         const labels = [
           "Requires at least 10 characters with uppercase, lowercase, and a digit.",
           "Weak — add uppercase, lowercase, digits, and length (10+).",
