@@ -238,15 +238,50 @@
 
       let activePermissions = 0;
       let sharedDocCount = 0;
+      let viewGrants = 0;
+      let downloadGrants = 0;
       const permCalls = owned.slice(0, 20).map((doc) => apiFetch(`/documents/${doc.id}/permissions`));
       const permLists = await Promise.all(permCalls);
       permLists.forEach((list) => {
-        const activeCount = list.filter((p) => p.is_active).length;
-        if (activeCount > 0) sharedDocCount += 1;
-        activePermissions += activeCount;
+        const activeList = list.filter((p) => p.is_active);
+        if (activeList.length > 0) sharedDocCount += 1;
+        activePermissions += activeList.length;
+        activeList.forEach((p) => {
+          if (p.permission_level === "DOWNLOAD") downloadGrants += 1;
+          else viewGrants += 1;
+        });
       });
       document.getElementById("stat-shared-outbound").textContent = String(sharedDocCount);
       document.getElementById("stat-active-shares").textContent = String(activePermissions);
+
+      const privateCount = Math.max(0, owned.length - sharedDocCount);
+      const totalLegendEl = document.getElementById("dash-chart-total");
+      if (totalLegendEl) {
+        totalLegendEl.textContent = `${activePermissions} active grant${activePermissions === 1 ? "" : "s"}`;
+        document.getElementById("dash-legend-private").textContent = String(privateCount);
+        document.getElementById("dash-legend-view").textContent = String(viewGrants);
+        document.getElementById("dash-legend-download").textContent = String(downloadGrants);
+        const totalSegments = privateCount + viewGrants + downloadGrants;
+        const innerW = 358;
+        const privBar = document.getElementById("dash-bar-private");
+        const viewBar = document.getElementById("dash-bar-view");
+        const dlBar = document.getElementById("dash-bar-download");
+        if (totalSegments > 0) {
+          const wPriv = Math.round((privateCount / totalSegments) * innerW);
+          const wView = Math.round((viewGrants / totalSegments) * innerW);
+          const wDl = Math.max(0, innerW - wPriv - wView);
+          privBar.setAttribute("x", "1");
+          privBar.setAttribute("width", String(wPriv));
+          viewBar.setAttribute("x", String(1 + wPriv));
+          viewBar.setAttribute("width", String(wView));
+          dlBar.setAttribute("x", String(1 + wPriv + wView));
+          dlBar.setAttribute("width", String(wDl));
+        } else {
+          privBar.setAttribute("width", "0");
+          viewBar.setAttribute("width", "0");
+          dlBar.setAttribute("width", "0");
+        }
+      }
 
       const badge = document.getElementById("dash-chain-badge");
       if (activity.chain_valid) {
@@ -274,19 +309,24 @@
           const tr = document.createElement("tr");
 
           const tdAct = document.createElement("td");
+          tdAct.setAttribute("data-label", "Action");
           tdAct.appendChild(createBadge(ev.action, actionBadgeClass(ev.action)));
 
           const tdDoc = document.createElement("td");
+          tdDoc.setAttribute("data-label", "Document");
           tdDoc.textContent = ev.document_name || (ev.document_id ? ev.document_id.slice(0, 8) : "—");
 
           const tdTs = document.createElement("td");
+          tdTs.setAttribute("data-label", "Timestamp");
           tdTs.style.color = "var(--tv-text-secondary)";
           tdTs.textContent = formatDate(ev.timestamp);
 
           const tdHash = document.createElement("td");
+          tdHash.setAttribute("data-label", "Chain Hash");
           const code = document.createElement("span");
           code.className = "tv-hash-mono";
-          code.textContent = ev.current_hash.slice(0, 12) + "…";
+          code.title = ev.current_hash;
+          code.textContent = ev.current_hash.slice(0, 8) + "…";
           tdHash.appendChild(code);
 
           tr.append(tdAct, tdDoc, tdTs, tdHash);
@@ -310,10 +350,13 @@
         owned.slice(0, 5).forEach((doc) => {
           const tr = document.createElement("tr");
           const tdName = document.createElement("td");
+          tdName.setAttribute("data-label", "File");
           tdName.appendChild(createDocChip(doc.original_filename, doc.content_type));
           const tdSize = document.createElement("td");
+          tdSize.setAttribute("data-label", "Size");
           tdSize.textContent = formatBytes(doc.file_size);
           const tdDate = document.createElement("td");
+          tdDate.setAttribute("data-label", "Uploaded");
           tdDate.style.color = "var(--tv-text-secondary)";
           tdDate.textContent = formatDate(doc.created_at);
           tr.append(tdName, tdSize, tdDate);
@@ -340,14 +383,17 @@
         shareEvents.slice(0, 5).forEach((ev) => {
           const tr = document.createElement("tr");
           const tdEv = document.createElement("td");
+          tdEv.setAttribute("data-label", "Event");
           tdEv.appendChild(
             ev.action === "DOCUMENT_SHARE"
               ? createBadge("SHARED", "tv-badge-view")
               : createBadge("REVOKED", "tv-badge-revoked")
           );
           const tdDoc = document.createElement("td");
+          tdDoc.setAttribute("data-label", "Document");
           tdDoc.textContent = ev.document_name || "—";
           const tdTs = document.createElement("td");
+          tdTs.setAttribute("data-label", "When");
           tdTs.style.color = "var(--tv-text-secondary)";
           tdTs.textContent = formatDate(ev.timestamp);
           tr.append(tdEv, tdDoc, tdTs);
@@ -385,45 +431,54 @@
           const tr = document.createElement("tr");
 
           const tdName = document.createElement("td");
+          tdName.setAttribute("data-label", "Document Name");
           tdName.appendChild(createDocChip(doc.original_filename, doc.content_type));
 
           const tdType = document.createElement("td");
+          tdType.setAttribute("data-label", "File Type");
           tdType.appendChild(createBadge(createFileTypeLabel(doc.original_filename, doc.content_type), "tv-badge-muted"));
 
           const tdSize = document.createElement("td");
+          tdSize.setAttribute("data-label", "Size");
           tdSize.textContent = formatBytes(doc.file_size);
 
           const tdOwner = document.createElement("td");
+          tdOwner.setAttribute("data-label", "Owner");
           tdOwner.appendChild(createPermissionBadge("OWNER"));
 
           const tdDate = document.createElement("td");
           tdDate.className = "small";
+          tdDate.setAttribute("data-label", "Upload Date");
           tdDate.style.color = "var(--tv-text-secondary)";
           tdDate.textContent = formatDate(doc.created_at);
 
           const tdActions = document.createElement("td");
-          tdActions.className = "text-end text-nowrap";
+          tdActions.setAttribute("data-label", "Actions");
+          tdActions.className = "text-end tv-table-actions";
+
+          const btnGroup = document.createElement("div");
+          btnGroup.className = "tv-table-btn-group";
 
           const viewBtn = document.createElement("button");
           viewBtn.type = "button";
-          viewBtn.className = "tv-btn tv-btn-ghost tv-btn-sm me-1";
+          viewBtn.className = "tv-btn tv-btn-ghost tv-btn-sm";
           viewBtn.textContent = "View";
           viewBtn.addEventListener("click", () =>
             openSecureViewer(doc.id, doc.original_filename, doc.content_type, true)
           );
 
           const dlLink = document.createElement("a");
-          dlLink.className = "tv-btn tv-btn-gold tv-btn-sm me-1";
+          dlLink.className = "tv-btn tv-btn-gold tv-btn-sm";
           dlLink.href = `/documents/${encodeURIComponent(doc.id)}/download`;
           dlLink.textContent = "Download";
 
           const shareLink = document.createElement("a");
-          shareLink.className = "tv-btn tv-btn-primary tv-btn-sm me-1";
+          shareLink.className = "tv-btn tv-btn-primary tv-btn-sm";
           shareLink.href = `/share?doc=${encodeURIComponent(doc.id)}`;
           shareLink.textContent = "Share";
 
           const manageLink = document.createElement("a");
-          manageLink.className = "tv-btn tv-btn-ghost tv-btn-sm me-1";
+          manageLink.className = "tv-btn tv-btn-ghost tv-btn-sm";
           manageLink.href = `/manage-access?doc=${encodeURIComponent(doc.id)}`;
           manageLink.textContent = "Access";
 
@@ -448,7 +503,8 @@
             }
           });
 
-          tdActions.append(viewBtn, dlLink, shareLink, manageLink, delBtn);
+          btnGroup.append(viewBtn, dlLink, shareLink, manageLink, delBtn);
+          tdActions.appendChild(btnGroup);
           tr.append(tdName, tdType, tdSize, tdOwner, tdDate, tdActions);
           tbody.appendChild(tr);
         });
@@ -585,43 +641,53 @@
         const tr = document.createElement("tr");
 
         const tdName = document.createElement("td");
+        tdName.setAttribute("data-label", "Document Name");
         tdName.appendChild(createDocChip(item.original_filename, item.content_type));
 
         const tdType = document.createElement("td");
+        tdType.setAttribute("data-label", "File Type");
         tdType.appendChild(createBadge(createFileTypeLabel(item.original_filename, item.content_type), "tv-badge-muted"));
 
         const tdBy = document.createElement("td");
+        tdBy.setAttribute("data-label", "Shared By");
         tdBy.textContent = `${item.owner_username} (${item.owner_email})`;
 
         const tdPerm = document.createElement("td");
+        tdPerm.setAttribute("data-label", "Permission");
         tdPerm.appendChild(createPermissionBadge(item.permission_level));
 
         const tdDate = document.createElement("td");
         tdDate.className = "small";
+        tdDate.setAttribute("data-label", "Shared Date");
         tdDate.style.color = "var(--tv-text-secondary)";
         tdDate.textContent = formatDate(item.shared_at);
 
         const tdActions = document.createElement("td");
-        tdActions.className = "text-end text-nowrap";
+        tdActions.setAttribute("data-label", "Actions");
+        tdActions.className = "text-end tv-table-actions";
+
+        const btnGroup = document.createElement("div");
+        btnGroup.className = "tv-table-btn-group";
 
         const canDownload = item.permission_level === "DOWNLOAD";
         const viewBtn = document.createElement("button");
         viewBtn.type = "button";
-        viewBtn.className = "tv-btn tv-btn-ghost tv-btn-sm me-1";
+        viewBtn.className = "tv-btn tv-btn-ghost tv-btn-sm";
         viewBtn.textContent = "View";
         viewBtn.addEventListener("click", () =>
           openSecureViewer(item.document_id, item.original_filename, item.content_type, canDownload)
         );
-        tdActions.appendChild(viewBtn);
+        btnGroup.appendChild(viewBtn);
 
         if (canDownload) {
           const dlLink = document.createElement("a");
           dlLink.className = "tv-btn tv-btn-gold tv-btn-sm";
           dlLink.href = `/documents/${encodeURIComponent(item.document_id)}/download`;
           dlLink.textContent = "Download";
-          tdActions.appendChild(dlLink);
+          btnGroup.appendChild(dlLink);
         }
 
+        tdActions.appendChild(btnGroup);
         tr.append(tdName, tdType, tdBy, tdPerm, tdDate, tdActions);
         tbody.appendChild(tr);
       });
@@ -777,15 +843,19 @@
 
           const tdUser = document.createElement("td");
           tdUser.className = "fw-semibold";
+          tdUser.setAttribute("data-label", "Recipient");
           tdUser.textContent = p.recipient_username;
 
           const tdEmail = document.createElement("td");
+          tdEmail.setAttribute("data-label", "Email");
           tdEmail.textContent = p.recipient_email;
 
           const tdLevel = document.createElement("td");
+          tdLevel.setAttribute("data-label", "Permission");
           tdLevel.appendChild(createPermissionBadge(p.permission_level));
 
           const tdStatus = document.createElement("td");
+          tdStatus.setAttribute("data-label", "Status");
           tdStatus.appendChild(
             p.is_active
               ? createBadge("ACTIVE", "tv-badge-view")
@@ -795,11 +865,44 @@
           const tdTime = document.createElement("td");
           tdTime.className = "small";
           tdTime.style.color = "var(--tv-text-secondary)";
+          tdTime.setAttribute("data-label", "Granted / Revoked");
           tdTime.textContent = p.is_active ? formatDate(p.created_at) : `Revoked ${formatDate(p.revoked_at)}`;
 
           const tdAction = document.createElement("td");
-          tdAction.className = "text-end";
+          tdAction.setAttribute("data-label", "Action");
+          tdAction.className = "text-end tv-table-actions";
           if (p.is_active) {
+            const btnGroup = document.createElement("div");
+            btnGroup.className = "tv-table-btn-group";
+
+            const nextLevel = p.permission_level === "VIEW" ? "DOWNLOAD" : "VIEW";
+            const updBtn = document.createElement("button");
+            updBtn.type = "button";
+            updBtn.className = "tv-btn tv-btn-ghost tv-btn-sm";
+            updBtn.textContent = `Switch to ${nextLevel}`;
+            updBtn.addEventListener("click", async () => {
+              const ok = await confirmAction({
+                title: "Update Permission Level",
+                message: `Change ${p.recipient_email}'s access from ${p.permission_level} to ${nextLevel}?`,
+                confirmLabel: `Set ${nextLevel}`,
+                confirmClass: "tv-btn tv-btn-primary tv-btn-sm",
+              });
+              if (!ok) return;
+              try {
+                await apiFetch(
+                  `/documents/${encodeURIComponent(docId)}/permissions/${encodeURIComponent(p.id)}`,
+                  {
+                    method: "PATCH",
+                    body: JSON.stringify({ permission_level: nextLevel }),
+                  }
+                );
+                showToast(`Permission updated to ${nextLevel}.`, "success");
+                loadPermissions(docId);
+              } catch (err) {
+                showToast(err.message, "danger");
+              }
+            });
+
             const revBtn = document.createElement("button");
             revBtn.type = "button";
             revBtn.className = "tv-btn tv-btn-danger tv-btn-sm";
@@ -823,7 +926,8 @@
                 showToast(err.message, "danger");
               }
             });
-            tdAction.appendChild(revBtn);
+            btnGroup.append(updBtn, revBtn);
+            tdAction.appendChild(btnGroup);
           } else {
             tdAction.appendChild(createBadge("Revoked", "tv-badge-revoked"));
           }
@@ -895,22 +999,28 @@
         const tr = document.createElement("tr");
 
         const tdId = document.createElement("td");
+        tdId.setAttribute("data-label", "#");
         tdId.textContent = String(ev.id);
 
         const tdActor = document.createElement("td");
+        tdActor.setAttribute("data-label", "Actor");
         tdActor.textContent = ev.actor_email || ev.actor_id || "Anonymous";
 
         const tdAction = document.createElement("td");
+        tdAction.setAttribute("data-label", "Action");
         tdAction.appendChild(createBadge(ev.action, actionBadgeClass(ev.action)));
 
         const tdDoc = document.createElement("td");
+        tdDoc.setAttribute("data-label", "Document");
         tdDoc.textContent = ev.document_name || (ev.document_id ? ev.document_id.slice(0, 8) : "—");
 
         const tdTime = document.createElement("td");
+        tdTime.setAttribute("data-label", "Timestamp (UTC)");
         tdTime.style.color = "var(--tv-text-secondary)";
         tdTime.textContent = formatDate(ev.timestamp);
 
         const tdHash = document.createElement("td");
+        tdHash.setAttribute("data-label", "Chain Digest");
         const hashSpan = document.createElement("span");
         hashSpan.className = "tv-hash-mono";
         hashSpan.title = `prev: ${ev.previous_hash}\ncurr: ${ev.current_hash}`;
@@ -980,10 +1090,13 @@
       users.forEach((u) => {
         const tr = document.createElement("tr");
         const td1 = document.createElement("td");
+        td1.setAttribute("data-label", "Username");
         td1.textContent = u.username;
         const td2 = document.createElement("td");
+        td2.setAttribute("data-label", "Email");
         td2.textContent = u.email;
         const td3 = document.createElement("td");
+        td3.setAttribute("data-label", "Role");
         td3.appendChild(createBadge(u.role, u.role === "ADMIN" ? "tv-badge-gold" : "tv-badge-view"));
         tr.append(td1, td2, td3);
         usersBody.appendChild(tr);
@@ -994,15 +1107,20 @@
       overview.recent_events.forEach((ev) => {
         const tr = document.createElement("tr");
         const tdId = document.createElement("td");
+        tdId.setAttribute("data-label", "ID");
         tdId.textContent = String(ev.id);
         const tdActor = document.createElement("td");
+        tdActor.setAttribute("data-label", "Actor");
         tdActor.textContent = ev.actor_email || "System";
         const tdAction = document.createElement("td");
+        tdAction.setAttribute("data-label", "Action");
         tdAction.appendChild(createBadge(ev.action, actionBadgeClass(ev.action)));
         const tdTs = document.createElement("td");
+        tdTs.setAttribute("data-label", "Time");
         tdTs.style.color = "var(--tv-text-secondary)";
         tdTs.textContent = formatDate(ev.timestamp);
         const tdDigest = document.createElement("td");
+        tdDigest.setAttribute("data-label", "Hash");
         const span = document.createElement("span");
         span.className = "tv-hash-mono";
         span.textContent = ev.current_hash.slice(0, 12) + "…";
@@ -1031,7 +1149,19 @@
     });
   }
 
+  function initMobileNavDrawer() {
+    const mobileNav = document.getElementById("tvMobileNav");
+    if (!mobileNav || !window.bootstrap || !window.bootstrap.Offcanvas) return;
+    mobileNav.querySelectorAll("a.tv-sidebar-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        const instance = window.bootstrap.Offcanvas.getInstance(mobileNav);
+        if (instance) instance.hide();
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initMobileNavDrawer();
     const page = document.body.dataset.page;
     switch (page) {
       case "landing":

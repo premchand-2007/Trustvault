@@ -16,10 +16,14 @@
         {% endif %}
       </div>
       <h2>Welcome back, {{ user.username if user else 'User' }}</h2>
-      <p>
-        {% if user %}{{ user.email }} &bull; {% endif %}
-        Private Vault Usage: <span id="dash-storage-summary" class="fw-semibold" style="color: var(--tv-accent-secondary);">Calculating...</span>
-      </p>
+      <div class="tv-welcome-meta">
+        {% if user %}
+        <div class="tv-welcome-email">{{ user.email }}</div>
+        {% endif %}
+        <div class="tv-welcome-usage">
+          Private Vault Usage: <span id="dash-storage-summary" class="fw-semibold" style="color: var(--tv-accent-secondary);">Calculating...</span>
+        </div>
+      </div>
     </div>
     <div class="tv-action-bar">
       <a href="/upload" class="tv-btn tv-btn-primary">
@@ -75,7 +79,7 @@
   <!-- Primary Grid: Recent Activity + Security Overview & Quick Actions -->
   <div class="tv-dash-grid mb-4">
     <div class="tv-card p-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
           <h2 class="h6 fw-bold text-uppercase mb-0" style="letter-spacing: 0.06em; color: var(--tv-text-secondary);">
             Recent Document Activity
@@ -103,24 +107,59 @@
     <div class="d-flex flex-column gap-3">
       <!-- Security Overview Card -->
       <div class="tv-card p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h2 class="h6 fw-bold text-uppercase mb-0" style="letter-spacing: 0.06em; color: var(--tv-text-secondary);">
             Security Overview
           </h2>
           <span id="dash-chain-badge" class="tv-badge tv-badge-muted">Checking...</span>
         </div>
         <div class="d-grid gap-2 small">
-          <div class="d-flex justify-content-between p-2 rounded" style="background: var(--tv-bg-primary); border: 1px solid var(--tv-border);">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 rounded" style="background: var(--tv-bg-primary); border: 1px solid var(--tv-border);">
             <span style="color: var(--tv-text-secondary);">Storage Isolation</span>
             <span class="tv-badge tv-badge-view">Private Dir</span>
           </div>
-          <div class="d-flex justify-content-between p-2 rounded" style="background: var(--tv-bg-primary); border: 1px solid var(--tv-border);">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 rounded" style="background: var(--tv-bg-primary); border: 1px solid var(--tv-border);">
             <span style="color: var(--tv-text-secondary);">CSRF &amp; Session Guard</span>
             <span class="tv-badge tv-badge-view">HttpOnly + Token</span>
           </div>
-          <div class="d-flex justify-content-between p-2 rounded" style="background: var(--tv-bg-primary); border: 1px solid var(--tv-border);">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 rounded" style="background: var(--tv-bg-primary); border: 1px solid var(--tv-border);">
             <span style="color: var(--tv-text-secondary);">Revocation Model</span>
             <span class="tv-badge tv-badge-gold">Zero-Cache DB</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vault Telemetry Breakdown Card -->
+      <div class="tv-card p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 class="h6 fw-bold text-uppercase mb-0" style="letter-spacing: 0.06em; color: var(--tv-text-secondary);">
+            Vault Access Distribution
+          </h2>
+          <span class="tv-badge tv-badge-muted" id="dash-chart-total">0 grants</span>
+        </div>
+        <div class="tv-telemetry-chart" role="img" aria-label="Vault document and permission distribution chart">
+          <svg class="tv-telemetry-svg" viewBox="0 0 360 18" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="0" y="2" width="360" height="14" rx="7" fill="#0B120D" stroke="#294432" stroke-width="1"></rect>
+            <rect id="dash-bar-private" x="1" y="3" width="120" height="12" rx="6" fill="#00D47A"></rect>
+            <rect id="dash-bar-view" x="121" y="3" width="0" height="12" fill="#A5E66B"></rect>
+            <rect id="dash-bar-download" x="121" y="3" width="0" height="12" rx="6" fill="#D6B66A"></rect>
+          </svg>
+          <div class="tv-chart-legend mt-3">
+            <div class="tv-chart-legend-item">
+              <span class="tv-chart-dot" style="background: #00D47A;"></span>
+              <span>Private Owned</span>
+              <strong id="dash-legend-private">0</strong>
+            </div>
+            <div class="tv-chart-legend-item">
+              <span class="tv-chart-dot" style="background: #A5E66B;"></span>
+              <span>VIEW Grants</span>
+              <strong id="dash-legend-view">0</strong>
+            </div>
+            <div class="tv-chart-legend-item">
+              <span class="tv-chart-dot" style="background: #D6B66A;"></span>
+              <span>DOWNLOAD Grants</span>
+              <strong id="dash-legend-download">0</strong>
+            </div>
           </div>
         </div>
       </div>
@@ -151,7 +190,7 @@
   <!-- Secondary Row: Recently Uploaded + Recent Sharing Activity -->
   <div class="tv-dash-two-col">
     <div class="tv-card p-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h2 class="h6 fw-bold text-uppercase mb-0" style="letter-spacing: 0.06em; color: var(--tv-text-secondary);">
           Recently Uploaded Documents
         </h2>
@@ -174,7 +213,7 @@
     </div>
 
     <div class="tv-card p-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h2 class="h6 fw-bold text-uppercase mb-0" style="letter-spacing: 0.06em; color: var(--tv-text-secondary);">
           Recent Sharing Activity
         </h2>
