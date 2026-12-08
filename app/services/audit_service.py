@@ -34,9 +34,11 @@ AUDIT_ACTIONS = frozenset(
         "DOCUMENT_VIEW",
         "DOCUMENT_DOWNLOAD",
         "DOCUMENT_SHARE",
+        "DOCUMENT_PERMISSION_UPDATE",
         "DOCUMENT_REVOKE",
         "DOCUMENT_DELETE",
         "ACCESS_DENIED",
+        "ADMIN_AUDIT_VERIFY",
     }
 )
 
@@ -218,3 +220,18 @@ def verify_audit_chain(db: Session) -> dict[str, Any]:
         "head_hash": expected_prev,
         "checkpoint_hmac": compute_checkpoint_hmac(expected_prev, total),
     }
+
+
+def verify_audit_checkpoint(
+    db: Session, *, expected_total: int, expected_head_hash: str, expected_hmac: str
+) -> bool:
+    """Detect tail truncation or full-chain replacement against an external checkpoint."""
+    expected_digest = compute_checkpoint_hmac(expected_head_hash, expected_total)
+    if not hmac.compare_digest(expected_digest, expected_hmac):
+        return False
+    report = verify_audit_chain(db)
+    return (
+        report["valid"] is True
+        and report["total_records"] == expected_total
+        and report["head_hash"] == expected_head_hash
+    )

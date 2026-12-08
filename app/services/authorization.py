@@ -70,14 +70,17 @@ def authorize_document_access(
         )
 
     # Fresh database check for active, non-revoked sharing permission (G2).
-    permission = db.execute(
-        select(DocumentPermission).where(
-            DocumentPermission.document_id == document.id,
-            DocumentPermission.shared_with_user_id == user.id,
-            DocumentPermission.is_active.is_(True),
-            DocumentPermission.revoked_at.is_(None),
-        )
-    ).scalar_one_or_none()
+    perm_stmt = select(DocumentPermission).where(
+        DocumentPermission.document_id == document.id,
+        DocumentPermission.shared_with_user_id == user.id,
+        DocumentPermission.is_active.is_(True),
+        DocumentPermission.revoked_at.is_(None),
+    )
+    bind = db.get_bind()
+    if bind is not None and bind.dialect.name == "postgresql":
+        perm_stmt = perm_stmt.with_for_update()
+
+    permission = db.execute(perm_stmt).scalar_one_or_none()
 
     if permission is None:
         record_audit_and_commit(

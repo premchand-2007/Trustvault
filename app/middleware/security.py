@@ -78,6 +78,17 @@ def get_current_session_and_user(
     """Require a valid, non-expired server-side session."""
     result = get_optional_session_and_user(request, db)
     if result is None:
+        if request.url.path.startswith(("/documents", "/admin")):
+            record_audit_and_commit(
+                db,
+                action="ACCESS_DENIED",
+                actor_id=None,
+                metadata={
+                    "reason": "unauthenticated",
+                    "path": request.url.path,
+                    "ip": get_client_ip(request),
+                },
+            )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication required.",

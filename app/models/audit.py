@@ -6,7 +6,7 @@ from typing import Any
 
 from sqlalchemy import JSON, BigInteger, DateTime, ForeignKey, Integer, String, Uuid, event
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
 from app.database import Base
 
@@ -55,3 +55,13 @@ def _prevent_audit_update(_mapper, _connection, _target) -> None:
 @event.listens_for(AuditLog, "before_delete")
 def _prevent_audit_delete(_mapper, _connection, _target) -> None:
     raise PermissionError("Audit logs are append-only and cannot be deleted via the application.")
+
+
+@event.listens_for(Session, "do_orm_execute")
+def _prevent_bulk_audit_mutation(execute_state) -> None:
+    """Block bulk ORM update/delete statements targeting AuditLog."""
+    if execute_state.is_update or execute_state.is_delete:
+        stmt = execute_state.statement
+        target_table = getattr(stmt, "table", None)
+        if target_table is not None and target_table.name == AuditLog.__tablename__:
+            raise PermissionError("Audit logs are append-only and cannot be bulk-modified or deleted.")

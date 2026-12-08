@@ -132,3 +132,123 @@ def test_g4_owner_only_operations_blocked_for_shared_recipient(make_client):
     )
     assert bob_client.get(f"/documents/{doc_id}/audit").status_code == 403
     assert bob_client.delete(f"/documents/{doc_id}", headers=bob["headers"]).status_code == 403
+
+
+def test_g1_denied_audit_does_not_leak_private_filename(make_client):
+    alice_client = make_client()
+    bob_client = make_client()
+
+    alice = register_and_login(alice_client, username="alice", email="alice@example.com")
+    register_and_login(bob_client, username="bob", email="bob@example.com")
+
+    up = alice_client.post(
+        "/documents/upload",
+        headers=alice["headers"],
+        files={"file": ("TopSecret_Acquisition_2026.txt", b"Merger terms", "text/plain")},
+    )
+    doc_id = up.json()["id"]
+
+    # Bob probes Alice's private document -> 403 ACCESS_DENIED
+    assert bob_client.get(f"/documents/{doc_id}/view").status_code == 403
+
+    # Bob's own activity feed must redact the unauthorized document's filename
+    bob_activity = bob_client.get("/audit/my-activity")
+    assert bob_activity.status_code == 200
+    assert "TopSecret_Acquisition_2026.txt" not in bob_activity.text
+
+
+def test_g3_owner_can_modify_permission_and_recipient_cannot_escalate(make_client):
+    alice_client = make_client()
+    bob_client = make_client()
+
+    alice = register_and_login(alice_client, username="alice", email="alice@example.com")
+    bob = register_and_login(bob_client, username="bob", email="bob@example.com")
+
+    up = alice_client.post(
+        "/documents/upload",
+        headers=alice["headers"],
+        files={"file": ("policy.txt", b"Policy text", "text/plain")},
+    )
+    doc_id = up.json()["id"]
+
+    share = alice_client.post(
+        f"/documents/{doc_id}/share",
+        headers=alice["headers"],
+        json={"recipient_email": "bob@example.com", "permission_level": "VIEW"},
+    )
+    perm_id = share.json()["id"]
+    assert bob_client.get(f"/documents/{doc_id}/download").status_code == 403
+
+    # Recipient cannot self-escalate via PATCH
+    esc = bob_client.patch(
+        f"/documents/{doc_id}/permissions/{perm_id}",
+        headers=bob["headers"],
+        json={"permission_level": "DOWNLOAD"},
+    )
+    assert esc.status_code == 403
+    assert bob_client.get(f"/documents/{doc_id}/download").status_code == 403
+
+    # Owner upgrades permission to DOWNLOAD -> download succeeds
+    up_perm = alice_client.patch(
+        f"/documents/{doc_id}/permissions/{perm_id}",
+        headers=alice["headers"],
+        json={"permission_level": "DOWNLOAD"},
+    )
+    assert up_perm.status_code == 200
+    assert up_perm.json()["permission_level"] == "DOWNLOAD"
+    assert bob_client.get(f"/documents/{doc_id}/download").status_code == 200
+
+    # Owner downgrades back to VIEW -> download immediately blocked again
+    down_perm = alice_client.patch(
+        f"/documents/{doc_id}/permissions/{perm_id}",
+        headers=alice["headers"],
+        json={"permission_level": "VIEW"},
+    )
+    assert down_perm.status_code == 200
+    assert bob_client.get(f"/documents/{doc_id}/download").status_code == 403
+
+
+def test_g4_request_body_manipulation_rejected(make_client):
+    alice_client = make_client()
+    bob_client = make_client()
+
+    # Registration cannot inject role=ADMIN
+    bad_reg = alice_client.post(
+        "/auth/register",
+        json={
+            "username": "attacker",
+            "email": "attacker@example.com",
+            "password": "StrongPassword123",
+            "confirm_password": "StrongPassword123",
+            "role": "ADMIN",
+        },
+    )
+    assert bad_reg.status_code == 422
+
+    alice = register_and_login(alice_client, username="alice", email="alice@example.com")
+    register_and_login(bob_client, username="bob", email="bob@example.com")
+    up = alice_client.post(
+        "/documents/upload",
+        headers=alice["headers"],
+        files={"file": ("doc.txt", b"data", "text/plain")},
+    )
+    doc_id = up.json()["id"]
+
+    # Share body cannot inject owner_id or permission_level="OWNER"
+    bad_share = alice_client.post(
+        f"/documents/{doc_id}/share",
+        headers=alice["headers"],
+        json={
+            "recipient_email": "bob@example.com",
+            "permission_level": "DOWNLOAD",
+            "owner_id": str(uuid.uuid4()),
+        },
+    )
+    assert bad_share.status_code == 422
+
+    bad_owner_level = alice_client.post(
+        f"/documents/{doc_id}/share",
+        headers=alice["headers"],
+        json={"recipient_email": "bob@example.com", "permission_level": "OWNER"},
+    )
+    assert bad_owner_level.status_code == 422

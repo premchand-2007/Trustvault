@@ -23,6 +23,7 @@ ALLOWED_TYPES: dict[str, str] = {
 }
 
 _UNSAFE_CHARS_RE = re.compile(r"[\x00-\x1f\x7f\"\\/<>:|?*]")
+_VALID_STORAGE_KEY_RE = re.compile(r"^[a-f0-9]{32}\.bin(\.tmp)?$")
 
 
 def sanitize_original_filename(filename: str | None) -> str:
@@ -103,8 +104,8 @@ def validate_file_type_and_signature(safe_filename: str, content: bytes) -> str:
 
 def resolve_storage_path(storage_key: str) -> Path:
     """Resolve storage key strictly inside PRIVATE_STORAGE_DIR, preventing path traversal."""
-    if "/" in storage_key or "\\" in storage_key or ".." in storage_key:
-        raise ValueError("Invalid storage key.")
+    if not _VALID_STORAGE_KEY_RE.match(storage_key):
+        raise ValueError("Invalid storage key format.")
     storage_root = get_settings().private_storage_path.resolve()
     target = (storage_root / storage_key).resolve()
     if not target.is_relative_to(storage_root) or target == storage_root:

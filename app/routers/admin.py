@@ -1,18 +1,18 @@
 """Administrator-only system inspection and audit integrity verification routes."""
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.middleware.security import require_admin
+from app.middleware.security import get_client_ip, require_admin
 from app.models.audit import AuditLog
 from app.models.document import Document
 from app.models.permission import DocumentPermission
 from app.models.user import User
 from app.routers.audit import serialize_audit_entries
 from app.schemas.auth import UserResponse
-from app.services.audit_service import verify_audit_chain
+from app.services.audit_service import record_audit_and_commit, verify_audit_chain
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
@@ -86,8 +86,20 @@ def admin_get_audit(
 
 @router.get("/audit/verify")
 def admin_verify_audit_chain(
+    request: Request,
     db: Session = Depends(get_db),
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
 ) -> dict:
-    """Verify SHA-256 hash chain integrity across all audit records."""
-    return verify_audit_chain(db)
+    """Verify SHA-256 hash chain integrity across all audit records and log verification."""
+    report = verify_audit_chain(db)
+    record_audit_and_commit(
+        db,
+        action="ADMIN_AUDIT_VERIFY",
+        actor_id=admin.id,
+        metadata={
+            "valid": report["valid"],
+            "checked_records": report["checked_records"],
+            "ip": get_client_ip(request),
+        },
+    )
+    return report

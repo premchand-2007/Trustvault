@@ -10,6 +10,7 @@ from app.database import get_db
 from app.middleware.security import get_client_ip, get_current_user
 from app.models.audit import AuditLog
 from app.models.document import Document
+from app.models.permission import DocumentPermission
 from app.models.user import User
 from app.services.audit_service import verify_audit_chain
 from app.services.authorization import authorize_document_access
@@ -17,8 +18,16 @@ from app.services.authorization import authorize_document_access
 router = APIRouter(tags=["Audit"])
 
 
-def serialize_audit_entries(db: Session, entries: list[AuditLog]) -> list[dict]:
-    """Attach actor email/username and document filename safely for audit UI."""
+def serialize_audit_entries(
+    db: Session,
+    entries: list[AuditLog],
+    *,
+    viewer_user: User | None = None,
+) -> list[dict]:
+    """Attach actor email/username and document filename safely for audit UI.
+
+    Prevents leaking confidential filenames of unauthorized/revoked documents to non-owners.
+    """
     actor_ids = {e.actor_id for e in entries if e.actor_id is not None}
     doc_ids = {e.document_id for e in entries if e.document_id is not None}
 
@@ -32,10 +41,49 @@ def serialize_audit_entries(db: Session, entries: list[AuditLog]) -> list[dict]:
         for d in db.execute(select(Document).where(Document.id.in_(doc_ids))).scalars().all():
             docs_by_id[d.id] = d
 
+    active_shared_doc_ids: set[uuid.UUID] = set()
+    if viewer_user is not None and viewer_user.role != "ADMIN" and doc_ids:
+        active_shared_doc_ids = set(
+            db.execute(
+                select(DocumentPermission.document_id).where(
+                    DocumentPermission.shared_with_user_id == viewer_user.id,
+                    DocumentPermission.document_id.in_(doc_ids),
+                    DocumentPermission.is_active.is_(True),
+                    DocumentPermission.revoked_at.is_(None),
+                )
+            )
+            .scalars()
+            .all()
+        )
+
     results = []
     for e in entries:
         actor = users_by_id.get(e.actor_id) if e.actor_id else None
         doc = docs_by_id.get(e.document_id) if e.document_id else None
+
+        doc_name: str | None = None
+        if doc is not None:
+            if (
+                viewer_user is None
+                or viewer_user.role == "ADMIN"
+                or doc.owner_id == viewer_user.id
+                or doc.id in active_shared_doc_ids
+            ):
+                doc_name = doc.original_filename
+            else:
+                doc_name = "[Restricted Document]"
+
+        # Never leak another owner's metadata filename in viewer-scoped events.
+        safe_metadata = dict(e.event_metadata or {})
+        if (
+            doc is not None
+            and viewer_user is not None
+            and viewer_user.role != "ADMIN"
+            and doc.owner_id != viewer_user.id
+            and doc.id not in active_shared_doc_ids
+        ):
+            safe_metadata.pop("filename", None)
+
         results.append(
             {
                 "id": e.id,
@@ -44,9 +92,9 @@ def serialize_audit_entries(db: Session, entries: list[AuditLog]) -> list[dict]:
                 "actor_username": actor.username if actor else None,
                 "action": e.action,
                 "document_id": str(e.document_id) if e.document_id else None,
-                "document_name": doc.original_filename if doc else None,
+                "document_name": doc_name,
                 "timestamp": e.timestamp.isoformat(),
-                "metadata": e.event_metadata or {},
+                "metadata": safe_metadata,
                 "previous_hash": e.previous_hash,
                 "current_hash": e.current_hash,
             }
@@ -82,7 +130,7 @@ def get_document_audit(
     return {
         "document_id": str(doc.id),
         "chain_valid": integrity["valid"],
-        "events": serialize_audit_entries(db, list(entries)),
+        "events": serialize_audit_entries(db, list(entries), viewer_user=current_user),
     }
 
 
@@ -108,5 +156,5 @@ def get_my_audit_activity(
     integrity = verify_audit_chain(db)
     return {
         "chain_valid": integrity["valid"],
-        "events": serialize_audit_entries(db, list(entries)),
+        "events": serialize_audit_entries(db, list(entries), viewer_user=current_user),
     }

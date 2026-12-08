@@ -4,6 +4,8 @@ from pathlib import Path
 
 from sqlalchemy import select
 
+from app.config import get_settings
+from app.models.audit import AuditLog
 from app.models.document import Document
 from app.services.storage_service import resolve_storage_path
 from tests.conftest import register_and_login
@@ -95,3 +97,35 @@ def test_document_deletion_removes_file_and_returns_404_afterward(make_client, t
     assert c.get(f"/documents/{doc_id}").status_code == 404
     assert c.get(f"/documents/{doc_id}/view").status_code == 404
     assert c.get(f"/documents/{doc_id}/download").status_code == 404
+
+
+def test_oversized_upload_non_uuid_storage_key_and_unauth_audit_logging(
+    make_client, test_env, db_session_factory, monkeypatch
+):
+    monkeypatch.setenv("MAX_FILE_SIZE_BYTES", "64")
+    get_settings.cache_clear()
+
+    c = make_client()
+    anon_doc = c.get("/documents/00000000-0000-0000-0000-000000000001/download")
+    assert anon_doc.status_code == 401
+
+    auth = register_and_login(c, username="alice", email="alice@example.com")
+    too_big = c.post(
+        "/documents/upload",
+        headers=auth["headers"],
+        files={"file": ("huge.txt", b"A" * 128, "text/plain")},
+    )
+    assert too_big.status_code == 413
+    assert [p for p in test_env["storage_dir"].iterdir() if p.name != ".gitkeep"] == []
+
+    # Storage key resolver rejects non-UUID filenames like .gitkeep
+    for bad_key in (".gitkeep", "arbitrary.txt", "../evil.bin", "123.bin"):
+        try:
+            resolve_storage_path(bad_key)
+            assert False, f"Expected ValueError for {bad_key}"
+        except ValueError:
+            pass
+
+    with db_session_factory() as db:
+        denied = db.execute(select(AuditLog).where(AuditLog.action == "ACCESS_DENIED")).scalars().all()
+        assert len(denied) >= 1

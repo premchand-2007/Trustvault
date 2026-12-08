@@ -14,6 +14,8 @@ USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,64}$")
 class RegisterRequest(BaseModel):
     """Payload for new user registration."""
 
+    model_config = ConfigDict(extra="forbid")
+
     username: str = Field(..., min_length=3, max_length=64)
     email: EmailStr
     password: str = Field(..., min_length=10, max_length=128)
@@ -55,6 +57,8 @@ class RegisterRequest(BaseModel):
 
 class LoginRequest(BaseModel):
     """Payload for user login."""
+
+    model_config = ConfigDict(extra="forbid")
 
     email: EmailStr
     password: str = Field(..., min_length=1, max_length=128)

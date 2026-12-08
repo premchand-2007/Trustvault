@@ -199,3 +199,65 @@ def revoke_permission(
     db.commit()
     db.refresh(permission)
     return permission
+
+
+def update_permission_level(
+    db: Session,
+    *,
+    actor: User,
+    document_id: uuid.UUID,
+    permission_id: uuid.UUID,
+    new_level: Literal["VIEW", "DOWNLOAD"],
+    client_ip: str | None = None,
+) -> DocumentPermission:
+    """Modify an active permission level between VIEW and DOWNLOAD (owner/admin only)."""
+    doc, _ = authorize_document_access(
+        db,
+        user=actor,
+        document_id=document_id,
+        required_action="MANAGE",
+        client_ip=client_ip,
+    )
+
+    stmt = select(DocumentPermission).where(
+        DocumentPermission.id == permission_id,
+        DocumentPermission.document_id == doc.id,
+    )
+    bind = db.get_bind()
+    if bind is not None and bind.dialect.name == "postgresql":
+        stmt = stmt.with_for_update()
+
+    permission = db.execute(stmt).scalar_one_or_none()
+    if permission is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Sharing permission not found.",
+        )
+
+    if not permission.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot modify a revoked sharing permission.",
+        )
+
+    old_level = permission.permission_level
+    if old_level == new_level:
+        return permission
+
+    permission.permission_level = new_level
+    record_audit(
+        db,
+        action="DOCUMENT_PERMISSION_UPDATE",
+        actor_id=actor.id,
+        document_id=doc.id,
+        metadata={
+            "permission_id": str(permission.id),
+            "recipient_id": str(permission.shared_with_user_id),
+            "old_level": old_level,
+            "new_level": new_level,
+            "ip": client_ip,
+        },
+    )
+    db.commit()
+    db.refresh(permission)
+    return permission

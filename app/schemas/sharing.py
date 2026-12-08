@@ -4,11 +4,13 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
 
 
 class ShareDocumentRequest(BaseModel):
     """Request to grant VIEW or DOWNLOAD access to a registered user."""
+
+    model_config = ConfigDict(extra="forbid")
 
     recipient_email: EmailStr
     permission_level: Literal["VIEW", "DOWNLOAD"]
@@ -17,6 +19,14 @@ class ShareDocumentRequest(BaseModel):
     @classmethod
     def normalize_email(cls, value: EmailStr) -> str:
         return str(value).strip().lower()
+
+
+class PermissionUpdateRequest(BaseModel):
+    """Request to modify an active sharing permission level (owner/admin only)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    permission_level: Literal["VIEW", "DOWNLOAD"]
 
 
 class PermissionResponse(BaseModel):

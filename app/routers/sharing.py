@@ -9,11 +9,12 @@ from app.database import get_db
 from app.middleware.security import get_client_ip, get_current_user, require_csrf
 from app.models.session import UserSession
 from app.models.user import User
-from app.schemas.sharing import PermissionResponse, ShareDocumentRequest
+from app.schemas.sharing import PermissionResponse, PermissionUpdateRequest, ShareDocumentRequest
 from app.services.sharing_service import (
     list_document_permissions,
     revoke_permission,
     share_document,
+    update_permission_level,
 )
 
 router = APIRouter(prefix="/documents", tags=["Sharing"])
@@ -105,6 +106,44 @@ def revoke_share(
         actor=actor,
         document_id=document_id,
         permission_id=permission_id,
+        client_ip=get_client_ip(request),
+    )
+    recipient = db.get(User, perm.shared_with_user_id)
+    return PermissionResponse(
+        id=perm.id,
+        document_id=perm.document_id,
+        owner_id=perm.owner_id,
+        shared_with_user_id=perm.shared_with_user_id,
+        recipient_username=recipient.username if recipient else "unknown",
+        recipient_email=recipient.email if recipient else "unknown",
+        permission_level=perm.permission_level,  # type: ignore[arg-type]
+        is_active=perm.is_active,
+        created_at=perm.created_at,
+        revoked_at=perm.revoked_at,
+    )
+
+
+@router.patch(
+    "/{document_id}/permissions/{permission_id}",
+    response_model=PermissionResponse,
+    status_code=status.HTTP_200_OK,
+)
+def modify_share_permission(
+    document_id: uuid.UUID,
+    permission_id: uuid.UUID,
+    payload: PermissionUpdateRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    session_and_user: tuple[UserSession, User] = Depends(require_csrf),
+) -> PermissionResponse:
+    """Update an active sharing permission between VIEW and DOWNLOAD (owner/admin only)."""
+    _, actor = session_and_user
+    perm = update_permission_level(
+        db,
+        actor=actor,
+        document_id=document_id,
+        permission_id=permission_id,
+        new_level=payload.permission_level,
         client_ip=get_client_ip(request),
     )
     recipient = db.get(User, perm.shared_with_user_id)

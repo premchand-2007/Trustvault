@@ -17,7 +17,7 @@ from app.config import get_settings
 from app.database import build_engine, get_db
 from app.main import create_app
 from app.models.document import Document
-from app.services.audit_service import verify_audit_chain
+from app.services.audit_service import verify_audit_chain, verify_audit_checkpoint
 from app.services.authentication import login_rate_limiter
 from tests.conftest import register_and_login
 
@@ -125,14 +125,33 @@ def test_postgres_end_to_end_security_guarantees_g1_to_g5(pg_client_factory, pg_
     assert bob_c.get(f"/documents/{doc_id}/view").status_code == 200
     assert bob_c.get(f"/documents/{doc_id}/download").status_code == 403
 
-    # G4: Non-owner cannot share, revoke, or delete
+    # G4: Non-owner cannot share, modify, revoke, or delete
+    assert (
+        bob_c.patch(
+            f"/documents/{doc_id}/permissions/{perm_id}",
+            headers=bob["headers"],
+            json={"permission_level": "DOWNLOAD"},
+        ).status_code
+        == 403
+    )
     assert (
         bob_c.delete(f"/documents/{doc_id}/permissions/{perm_id}", headers=bob["headers"]).status_code
         == 403
     )
     assert bob_c.delete(f"/documents/{doc_id}", headers=bob["headers"]).status_code == 403
 
-    # G2 + Concurrency: concurrent access + revocation under pg_advisory_xact_lock
+    # G3: Owner upgrades VIEW -> DOWNLOAD on PostgreSQL, download succeeds
+    assert (
+        alice_c.patch(
+            f"/documents/{doc_id}/permissions/{perm_id}",
+            headers=alice["headers"],
+            json={"permission_level": "DOWNLOAD"},
+        ).status_code
+        == 200
+    )
+    assert bob_c.get(f"/documents/{doc_id}/download").status_code == 200
+
+    # G2 + Concurrency: concurrent access + revocation under pg_advisory_xact_lock & FOR UPDATE
     barrier = threading.Barrier(2)
     statuses: list[int] = []
 
@@ -158,9 +177,16 @@ def test_postgres_end_to_end_security_guarantees_g1_to_g5(pg_client_factory, pg_
     assert all(s in (200, 403) for s in statuses)
     assert bob_c.get(f"/documents/{doc_id}/view").status_code == 403
 
-    # G5: Hash chain validates cleanly on PostgreSQL
+    # G5: Hash chain & checkpoint validate cleanly on PostgreSQL
     with PgSessionLocal() as db:
-        assert verify_audit_chain(db)["valid"] is True
+        report = verify_audit_chain(db)
+        assert report["valid"] is True
+        assert verify_audit_checkpoint(
+            db,
+            expected_total=report["total_records"],
+            expected_head_hash=report["head_hash"],
+            expected_hmac=report["checkpoint_hmac"],
+        ) is True
 
 
 def test_postgres_audit_trigger_blocks_mutation_and_detects_tampering(pg_client_factory, pg_db_factory):

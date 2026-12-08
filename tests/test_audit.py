@@ -1,12 +1,12 @@
 """Guarantee G5 (Tamper-evident hash-chained audit trail) and transaction atomicity tests."""
 
 import pytest
-from sqlalchemy import select, text
+from sqlalchemy import delete, func, select, text, update
 
 from app.models.audit import AuditLog
 from app.models.document import Document
 from app.models.permission import DocumentPermission
-from app.services.audit_service import verify_audit_chain
+from app.services.audit_service import verify_audit_chain, verify_audit_checkpoint
 from tests.conftest import create_admin_and_login, register_and_login
 
 
@@ -81,6 +81,14 @@ def test_g5_orm_prevents_application_level_audit_mutation(make_client, db_sessio
         db.delete(entry)
         with pytest.raises(PermissionError):
             db.commit()
+        db.rollback()
+
+        with pytest.raises(PermissionError):
+            db.execute(update(AuditLog).values(action="BULK_TAMPERED"))
+        db.rollback()
+
+        with pytest.raises(PermissionError):
+            db.execute(delete(AuditLog))
         db.rollback()
 
 
@@ -169,3 +177,62 @@ def test_database_transaction_failure_rolls_back_business_state(
 
     with db_session_factory() as db:
         assert db.execute(select(DocumentPermission)).scalars().all() == []
+
+
+def test_g5_exact_once_reordering_forged_insert_and_tail_truncation(make_client, db_session_factory):
+    c = make_client()
+    auth = register_and_login(c, username="alice", email="alice@example.com")
+
+    def count_logs() -> int:
+        with db_session_factory() as db:
+            return db.execute(select(func.count()).select_from(AuditLog)).scalar_one()
+
+    before = count_logs()
+    up = c.post(
+        "/documents/upload",
+        headers=auth["headers"],
+        files={"file": ("exact.txt", b"Exact once", "text/plain")},
+    )
+    assert up.status_code == 201
+    assert count_logs() == before + 1
+
+    doc_id = up.json()["id"]
+    assert c.get(f"/documents/{doc_id}/view").status_code == 200
+    assert count_logs() == before + 2
+    assert c.get(f"/documents/{doc_id}/download").status_code == 200
+    assert count_logs() == before + 3
+
+    # Capture checkpoint before simulating tail truncation
+    with db_session_factory() as db:
+        cp = verify_audit_chain(db)
+        assert cp["valid"] is True
+        assert verify_audit_checkpoint(
+            db,
+            expected_total=cp["total_records"],
+            expected_head_hash=cp["head_hash"],
+            expected_hmac=cp["checkpoint_hmac"],
+        ) is True
+
+        # Delete the trailing record -> checkpoint detects tail truncation
+        last_id = cp["total_records"]
+        db.execute(text("DELETE FROM audit_logs WHERE id = :lid"), {"lid": last_id})
+        db.commit()
+        assert verify_audit_checkpoint(
+            db,
+            expected_total=cp["total_records"],
+            expected_head_hash=cp["head_hash"],
+            expected_hmac=cp["checkpoint_hmac"],
+        ) is False
+
+        # Insert a forged invalid entry with wrong hash -> chain detects invalid insertion
+        db.execute(
+            text(
+                "INSERT INTO audit_logs (id, actor_id, action, document_id, timestamp, metadata, previous_hash, current_hash) "
+                "VALUES (:id, NULL, 'DOCUMENT_VIEW', NULL, CURRENT_TIMESTAMP, '{}', :prev, :curr)"
+            ),
+            {"id": last_id, "prev": "f" * 64, "curr": "e" * 64},
+        )
+        db.commit()
+        forged_check = verify_audit_chain(db)
+        assert forged_check["valid"] is False
+        assert forged_check["broken_at_id"] == last_id

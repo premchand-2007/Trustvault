@@ -3,10 +3,11 @@
 import uuid
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, File, Request, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.database import get_db
 from app.middleware.security import get_client_ip, get_current_user, require_csrf
 from app.models.document import Document
@@ -61,7 +62,13 @@ async def upload_file(
 ) -> DocumentResponse:
     """Upload a confidential document to private storage (private by default)."""
     _, user = session_and_user
-    content = await file.read()
+    settings = get_settings()
+    content = await file.read(settings.MAX_FILE_SIZE_BYTES + 1)
+    if len(content) > settings.MAX_FILE_SIZE_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail=f"File exceeds maximum allowed size of {settings.MAX_FILE_SIZE_BYTES} bytes.",
+        )
     doc = upload_document(
         db,
         owner=user,
