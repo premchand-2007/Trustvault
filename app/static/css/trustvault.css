@@ -1188,10 +1188,46 @@ code {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background-color: var(--tv-bg-primary);
+}
+
+.tv-app-background {
+  position: relative;
+  min-height: 100vh;
+  background-color: #07110A;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(7, 17, 10, 0.78) 0%,
+      rgba(7, 17, 10, 0.86) 55%,
+      rgba(7, 17, 10, 0.90) 100%
+    ),
+    url("/static/images/trustvault-dashboard-bg.webp?v=20261208");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.tv-app-background .tv-card {
+  background: rgba(17, 29, 20, 0.90);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.tv-app-background .tv-stat-card {
+  background: linear-gradient(155deg, rgba(24, 38, 27, 0.90) 0%, rgba(17, 29, 20, 0.88) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.tv-app-background .tv-welcome-banner,
+.tv-app-background .tv-page-intro {
   background:
-    radial-gradient(circle at 88% 4%, rgba(0, 212, 122, 0.10), transparent 36%),
-    radial-gradient(circle at 12% 24%, rgba(20, 83, 45, 0.14), transparent 42%),
-    var(--tv-bg-primary);
+    radial-gradient(circle at 92% 20%, rgba(0, 212, 122, 0.16), transparent 46%),
+    linear-gradient(135deg, rgba(24, 38, 27, 0.92) 0%, rgba(17, 29, 20, 0.90) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .tv-topbar {
@@ -1992,6 +2028,11 @@ code {
 
 /* Tablets Portrait & Large Phones (<= 768px) */
 @media (max-width: 768px) {
+  .tv-app-background {
+    background-attachment: scroll;
+    background-position: center top;
+    background-size: cover;
+  }
   .tv-content .row {
     margin-left: 0;
     margin-right: 0;
