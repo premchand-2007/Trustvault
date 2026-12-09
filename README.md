@@ -2,6 +2,12 @@
 
 TrustVault is a full-stack, security-first document sharing web application built with **FastAPI**, **PostgreSQL**, **SQLAlchemy**, **Alembic**, **Argon2id**, and **Bootstrap 5**. Every file operation is protected by server-side authentication, session-bound CSRF validation, database-backed authorization, private storage isolation, and an append-only SHA-256 hash-chained audit trail.
 
+## Live Demo
+
+- **Production Application (Render):** [https://trustvault-1-88wt.onrender.com/](https://trustvault-1-88wt.onrender.com/)
+- **Health Check:** [https://trustvault-1-88wt.onrender.com/health](https://trustvault-1-88wt.onrender.com/health)
+- **API Documentation (Swagger):** [https://trustvault-1-88wt.onrender.com/docs](https://trustvault-1-88wt.onrender.com/docs)
+
 ---
 
 ## Security Guarantees (G1–G5)
@@ -29,10 +35,10 @@ trustvault/
 │   ├── routers/                 # auth, documents, sharing, audit, admin, HTML pages
 │   ├── services/                # authentication, authorization, storage, sharing, audit
 │   ├── middleware/              # SecurityHeadersMiddleware, CSRF & RBAC dependencies
-│   ├── templates/               # 11 Bootstrap 5 HTML5 pages + base layout
-│   └── static/                  # Public CSS & XSS-safe JS (zero private files)
+│   ├── templates/               # Bootstrap 5 HTML5 pages, partial footer & base layout
+│   └── static/                  # Public CSS, XSS-safe JS & SVG/WebP UI assets (zero private files)
 ├── migrations/                  # Alembic migrations (+ PostgreSQL immutability trigger)
-├── tests/                       # 21 Pytest security & negative tests (G1–G5)
+├── tests/                       # 32 Pytest security, PostgreSQL & deployment tests (G1–G5)
 ├── private_storage/             # Private document bytes outside web root
 ├── scripts/create_admin.py      # Safe CLI bootstrap for initial ADMIN user
 ├── THREATS.md                   # Threat model, test mapping & residual risks
@@ -107,23 +113,33 @@ Open:
 
 ## Running Automated Security Tests
 
-The Pytest suite tests G1–G5, CSRF, brute-force protection, expired sessions, path traversal, malicious uploads, concurrent revocation, transaction rollbacks, Alembic migrations, and all 11 HTML routes:
+The Pytest suite tests G1–G5, CSRF, brute-force protection, expired sessions, path traversal, malicious uploads, concurrent revocation, transaction rollbacks, Alembic migrations, PostgreSQL 16 integration (`trustvault_test`), Render production configuration guards, and all HTML routes:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Expected output: `21 passed`.
+Expected output: `32 passed`.
 
 ---
 
 ## Deployment Guide (Render)
 
-1. Push this repository to a **PRIVATE** GitHub repository (keep it private until the hackathon deadline).
-2. In Render, create a new **Blueprint** from your private repo using `render.yaml`, which provisions:
-   - A managed **PostgreSQL** database (`trustvault-db`).
-   - A **Persistent Disk** mounted at `/var/data/trustvault_private` (outside the public static directory).
-   - Automatic `alembic upgrade head` pre-deploy migrations.
-   - HTTPS with `COOKIE_SECURE=true`, `COOKIE_SAMESITE=lax`, and auto-generated `SECRET_KEY` / `AUDIT_HMAC_KEY`.
-3. Verify `GET /health` returns `{"status":"ok","service":"TrustVault"}`.
-4. Bootstrap an admin account once in the Render shell via `python scripts/create_admin.py`.
+Live production URL: **[https://trustvault-1-88wt.onrender.com/](https://trustvault-1-88wt.onrender.com/)**
+
+1. Push this repository to GitHub (keep the repository **private** until the submission deadline, then switch to public as required).
+2. In Render, provision a managed **PostgreSQL** database and connect a Web Service (or Blueprint via `render.yaml`) using:
+   - **Build Command:** `pip install -r requirements.txt && alembic upgrade head`
+   - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+   - **Health Check Path:** `/health`
+3. Configure these **Environment Variables** in Render (available at both Build and Runtime):
+   - `ENVIRONMENT=production`
+   - `DATABASE_URL` = your Render PostgreSQL **Internal Database URL**
+   - `SECRET_KEY` = random 64+ char secret
+   - `AUDIT_HMAC_KEY` = separate random 64+ char secret
+   - `COOKIE_SECURE=true`
+   - `COOKIE_SAMESITE=lax`
+   - `DEBUG=false`
+   - `PRIVATE_STORAGE_DIR=/var/data/trustvault_private` *(with a Render Persistent Disk mounted at `/var/data/trustvault_private`)* or `./private_storage` *(if running on a plan without a persistent disk)*.
+4. Verify `GET https://trustvault-1-88wt.onrender.com/health` returns `{"status":"ok","service":"TrustVault","database":"postgresql"}`.
+5. To bootstrap an initial `ADMIN` account without relying on Render Shell, run `python scripts/create_admin.py` once locally against the PostgreSQL External Database URL with `ADMIN_EMAIL` and `ADMIN_PASSWORD` set in your local environment.
