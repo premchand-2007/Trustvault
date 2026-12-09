@@ -1,6 +1,7 @@
 """TrustVault FastAPI application entrypoint."""
 
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -32,6 +33,12 @@ async def lifespan(_app: FastAPI):
         dialect_name = verify_database_connection()
         if dialect_name != "postgresql":
             raise RuntimeError("Production mode requires a live PostgreSQL connection.")
+    if os.getenv("RENDER") and settings.ENVIRONMENT != "production":
+        logger.warning(
+            "Running on Render with ENVIRONMENT=%s! Set ENVIRONMENT=production, DATABASE_URL, "
+            "SECRET_KEY, AUDIT_HMAC_KEY, and COOKIE_SECURE=true in Render Environment Variables.",
+            settings.ENVIRONMENT,
+        )
     logger.info(
         "TrustVault starting in %s mode; db_dialect=%s; db=%s; private storage at %s",
         settings.ENVIRONMENT,

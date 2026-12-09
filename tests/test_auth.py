@@ -149,7 +149,10 @@ def test_login_validation_malformed_hash_and_db_failure_do_not_leak(
 ):
     c = make_client()
 
-    # Invalid email format -> 422
+    # Invalid / missing / malformed submissions -> 422
+    assert c.post("/auth/login", json={}).status_code == 422
+    assert c.post("/auth/login", json={"email": "legacy_bad_hash@example.com"}).status_code == 422
+    assert c.post("/auth/login", data={"email": "nobody@example.com", "password": "x"}).status_code == 422
     bad_fmt = c.post("/auth/login", json={"email": "not-an-email", "password": "SomePassword123"})
     assert bad_fmt.status_code == 422
 
@@ -175,7 +178,7 @@ def test_login_validation_malformed_hash_and_db_failure_do_not_leak(
     )
     assert bad_hash_res.status_code == 401
 
-    # Valid account with empty username still renders /dashboard cleanly after login
+    # Valid account with empty username still renders /dashboard cleanly after login & redirects /login
     with db_session_factory() as db:
         u = db.execute(select(User).where(User.email == "legacy_bad_hash@example.com")).scalar_one()
         from app.services.authentication import hash_password
@@ -189,6 +192,25 @@ def test_login_validation_malformed_hash_and_db_failure_do_not_leak(
     )
     assert ok_login.status_code == 200
     assert c.get("/dashboard").status_code == 200
+    login_redir = c.get("/login", follow_redirects=False)
+    assert login_redir.status_code == 302
+    assert login_redir.headers["location"] == "/dashboard"
+
+    # Internal Argon2 HashingError must return 500, NOT be swallowed as 401
+    from argon2.exceptions import HashingError
+    import app.services.authentication as auth_svc
+
+    class _BrokenHasher:
+        def verify(self, *_args, **_kwargs):
+            raise HashingError("internal argon2 error")
+
+    with monkeypatch.context() as mp:
+        mp.setattr(auth_svc, "_password_hasher", _BrokenHasher())
+        hash_err = c.post(
+            "/auth/login",
+            json={"email": "legacy_bad_hash@example.com", "password": "StrongPassword123!"},
+        )
+        assert hash_err.status_code == 500
 
     # Simulated database failure during login returns sanitized 500 without leaking SQL/credentials
     from sqlalchemy.exc import OperationalError

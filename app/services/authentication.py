@@ -9,7 +9,7 @@ from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 
 from argon2 import PasswordHasher
-from argon2.exceptions import Argon2Error
+from argon2.exceptions import InvalidHashError, VerifyMismatchError
 from fastapi import HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -52,8 +52,8 @@ def verify_password(password_hash: str, plain_password: str) -> bool:
         return False
     try:
         return _password_hasher.verify(password_hash, plain_password)
-    except (Argon2Error, TypeError, ValueError) as exc:
-        logger.warning("Password verification failed safely (%s)", type(exc).__name__)
+    except (VerifyMismatchError, InvalidHashError) as exc:
+        logger.warning("Login stage=password_verify rejected (%s)", type(exc).__name__)
         return False
 
 
@@ -249,6 +249,7 @@ def authenticate_user(
     client_ip = ip_address or "unknown"
     blocked, retry_after = login_rate_limiter.is_blocked(email, client_ip)
     if blocked:
+        logger.warning("Login stage=rate_limit blocked ip=%s", client_ip)
         record_audit_and_commit(
             db,
             action="LOGIN_FAILURE",
@@ -262,7 +263,13 @@ def authenticate_user(
         )
 
     user = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
-    if user is None or not user.is_active or not verify_password(user.password_hash, password):
+    logger.info(
+        "Login stage=user_lookup found=%s active=%s",
+        user is not None,
+        bool(user.is_active) if user is not None else False,
+    )
+    pw_ok = bool(user is not None and user.is_active and verify_password(user.password_hash, password))
+    if not pw_ok:
         login_rate_limiter.record_failure(email, client_ip)
         record_audit_and_commit(
             db,
@@ -275,6 +282,7 @@ def authenticate_user(
             detail="Invalid email or password.",
         )
 
+    assert user is not None
     login_rate_limiter.reset(email, client_ip)
     try:
         session_row, raw_session_token, raw_csrf_token = create_server_session(
@@ -283,6 +291,7 @@ def authenticate_user(
             ip_address=client_ip,
             user_agent=user_agent,
         )
+        logger.info("Login stage=session_create user_id=%s session_id=%s", user.id, session_row.id)
         record_audit(
             db,
             action="LOGIN_SUCCESS",
@@ -290,9 +299,10 @@ def authenticate_user(
             metadata={"ip": client_ip, "session_id": str(session_row.id)},
         )
         db.commit()
+        logger.info("Login stage=audit_commit_ok user_id=%s", user.id)
     except Exception:
         db.rollback()
-        logger.exception("Failed to create session or record login audit for user_id=%s", user.id)
+        logger.exception("Login stage=session_or_audit_failed user_id=%s", user.id)
         raise
     return user, session_row, raw_session_token, raw_csrf_token
 
