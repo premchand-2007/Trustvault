@@ -95,7 +95,7 @@
         <div class="d-flex align-items-center gap-2 tv-topbar-actions">
           {% if user %}
           <a href="/profile" class="tv-user-pill" title="View Profile">
-            <span class="tv-user-avatar" aria-hidden="true">{{ user.username[0] }}</span>
+            <span class="tv-user-avatar" aria-hidden="true">{{ user.username[0] if user.username else 'U' }}</span>
             <span class="tv-user-name text-truncate">{{ user.username }}</span>
           </a>
           {% endif %}

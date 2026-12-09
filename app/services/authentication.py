@@ -1,6 +1,7 @@
 """Authentication, Argon2id password hashing, brute-force protection, and session management."""
 
 import hashlib
+import logging
 import secrets
 import threading
 import time
@@ -8,11 +9,13 @@ from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 
 from argon2 import PasswordHasher
-from argon2.exceptions import InvalidHashError, VerifyMismatchError
+from argon2.exceptions import Argon2Error
 from fastapi import HTTPException, Response, status
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
+
+logger = logging.getLogger("trustvault.auth")
 
 from app.config import get_settings
 from app.models.session import UserSession
@@ -45,9 +48,12 @@ def hash_password(plain_password: str) -> str:
 
 def verify_password(password_hash: str, plain_password: str) -> bool:
     """Verify password against stored Argon2id hash in constant time."""
+    if not password_hash or not plain_password:
+        return False
     try:
         return _password_hasher.verify(password_hash, plain_password)
-    except (VerifyMismatchError, InvalidHashError):
+    except (Argon2Error, TypeError, ValueError) as exc:
+        logger.warning("Password verification failed safely (%s)", type(exc).__name__)
         return False
 
 
@@ -177,8 +183,11 @@ def get_valid_session(db: Session, raw_session_token: str | None) -> UserSession
         return None
 
     if normalize_utc(session_row.expires_at) <= utc_now():
-        db.delete(session_row)
-        db.commit()
+        try:
+            db.delete(session_row)
+            db.commit()
+        except SQLAlchemyError:
+            db.rollback()
         return None
 
     return session_row
@@ -267,19 +276,24 @@ def authenticate_user(
         )
 
     login_rate_limiter.reset(email, client_ip)
-    session_row, raw_session_token, raw_csrf_token = create_server_session(
-        db,
-        user=user,
-        ip_address=client_ip,
-        user_agent=user_agent,
-    )
-    record_audit(
-        db,
-        action="LOGIN_SUCCESS",
-        actor_id=user.id,
-        metadata={"ip": client_ip, "session_id": str(session_row.id)},
-    )
-    db.commit()
+    try:
+        session_row, raw_session_token, raw_csrf_token = create_server_session(
+            db,
+            user=user,
+            ip_address=client_ip,
+            user_agent=user_agent,
+        )
+        record_audit(
+            db,
+            action="LOGIN_SUCCESS",
+            actor_id=user.id,
+            metadata={"ip": client_ip, "session_id": str(session_row.id)},
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+        logger.exception("Failed to create session or record login audit for user_id=%s", user.id)
+        raise
     return user, session_row, raw_session_token, raw_csrf_token
 
 

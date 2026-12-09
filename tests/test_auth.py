@@ -142,3 +142,70 @@ def test_admin_endpoints_reject_ordinary_user_and_allow_admin(make_client, db_se
     assert admin_client.get("/admin/users").status_code == 200
     assert admin_client.get("/admin/audit/verify").json()["valid"] is True
     assert admin_client.get("/admin-dashboard").status_code == 200
+
+
+def test_login_validation_malformed_hash_and_db_failure_do_not_leak(
+    make_client, db_session_factory, monkeypatch
+):
+    c = make_client()
+
+    # Invalid email format -> 422
+    bad_fmt = c.post("/auth/login", json={"email": "not-an-email", "password": "SomePassword123"})
+    assert bad_fmt.status_code == 422
+
+    # Unregistered email -> 401
+    missing = c.post("/auth/login", json={"email": "nobody@example.com", "password": "SomePassword123"})
+    assert missing.status_code == 401
+
+    # Non-Argon2 / malformed hash in DB must safely return 401, never 500
+    with db_session_factory() as db:
+        legacy = User(
+            username="",
+            email="legacy_bad_hash@example.com",
+            password_hash="not-a-valid-argon2-hash",
+            role="USER",
+            is_active=True,
+        )
+        db.add(legacy)
+        db.commit()
+
+    bad_hash_res = c.post(
+        "/auth/login",
+        json={"email": "legacy_bad_hash@example.com", "password": "SomePassword123"},
+    )
+    assert bad_hash_res.status_code == 401
+
+    # Valid account with empty username still renders /dashboard cleanly after login
+    with db_session_factory() as db:
+        u = db.execute(select(User).where(User.email == "legacy_bad_hash@example.com")).scalar_one()
+        from app.services.authentication import hash_password
+
+        u.password_hash = hash_password("StrongPassword123!")
+        db.commit()
+
+    ok_login = c.post(
+        "/auth/login",
+        json={"email": "legacy_bad_hash@example.com", "password": "StrongPassword123!"},
+    )
+    assert ok_login.status_code == 200
+    assert c.get("/dashboard").status_code == 200
+
+    # Simulated database failure during login returns sanitized 500 without leaking SQL/credentials
+    from sqlalchemy.exc import OperationalError
+    import app.routers.auth as auth_router
+
+    def _boom(*_args, **_kwargs):
+        raise OperationalError(
+            "SELECT 1",
+            {},
+            Exception("password=TopSecretDbPassword relation users missing"),
+        )
+
+    monkeypatch.setattr(auth_router, "authenticate_user", _boom)
+    db_err = c.post(
+        "/auth/login",
+        json={"email": "legacy_bad_hash@example.com", "password": "StrongPassword123!"},
+    )
+    assert db_err.status_code == 500
+    assert "TopSecretDbPassword" not in db_err.text
+    assert "relation users" not in db_err.text

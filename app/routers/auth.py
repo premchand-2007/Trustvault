@@ -1,9 +1,13 @@
 """Authentication and user lookup routes."""
 
+import logging
 import secrets
 
-from fastapi import APIRouter, Depends, Query, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
+
+logger = logging.getLogger("trustvault.routes.auth")
 
 from app.config import get_settings
 from app.database import get_db
@@ -51,15 +55,32 @@ def login(
     db: Session = Depends(get_db),
 ) -> AuthMeResponse:
     """Authenticate user credentials and issue HttpOnly server-side session cookies."""
-    user, _, raw_session_token, raw_csrf_token = authenticate_user(
-        db,
-        email=payload.email,
-        password=payload.password,
-        ip_address=get_client_ip(request),
-        user_agent=request.headers.get("user-agent"),
-    )
-    set_auth_cookies(response, raw_session_token, raw_csrf_token)
-    return AuthMeResponse(user=UserResponse.model_validate(user), csrf_token=raw_csrf_token)
+    try:
+        user, _, raw_session_token, raw_csrf_token = authenticate_user(
+            db,
+            email=payload.email,
+            password=payload.password,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+        set_auth_cookies(response, raw_session_token, raw_csrf_token)
+        return AuthMeResponse(user=UserResponse.model_validate(user), csrf_token=raw_csrf_token)
+    except HTTPException:
+        raise
+    except SQLAlchemyError as exc:
+        db.rollback()
+        logger.exception("Database error during POST /auth/login (%s)", type(exc).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Authentication service unavailable. Please check database status and try again.",
+        ) from exc
+    except Exception as exc:
+        db.rollback()
+        logger.exception("Unexpected error during POST /auth/login (%s)", type(exc).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An unexpected error occurred during sign in.",
+        ) from exc
 
 
 @router.post("/auth/logout", status_code=status.HTTP_200_OK)
