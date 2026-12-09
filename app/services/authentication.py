@@ -11,6 +11,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 from fastapi import HTTPException, Response, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -206,16 +207,23 @@ def register_user(
         role="USER",
         is_active=True,
     )
-    db.add(user)
-    db.flush()
+    try:
+        db.add(user)
+        db.flush()
 
-    record_audit(
-        db,
-        action="USER_REGISTER",
-        actor_id=user.id,
-        metadata={"email": user.email, "username": user.username, "ip": ip_address},
-    )
-    db.commit()
+        record_audit(
+            db,
+            action="USER_REGISTER",
+            actor_id=user.id,
+            metadata={"email": user.email, "username": user.username, "ip": ip_address},
+        )
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists.",
+        ) from exc
     db.refresh(user)
     return user
 

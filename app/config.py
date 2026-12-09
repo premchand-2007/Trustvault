@@ -66,6 +66,11 @@ class Settings(BaseSettings):
         is_sqlite = self.DATABASE_URL.startswith("sqlite")
 
         if self.ENVIRONMENT == "production":
+            if "DATABASE_URL" not in self.model_fields_set:
+                raise ValueError(
+                    "Production mode requires DATABASE_URL to be explicitly configured "
+                    "(default localhost database is prohibited)."
+                )
             if not is_postgres:
                 raise ValueError(
                     "Production mode requires a PostgreSQL DATABASE_URL (SQLite is prohibited)."
@@ -74,6 +79,9 @@ class Settings(BaseSettings):
                 raise ValueError("Production mode requires a strong non-default SECRET_KEY.")
             if "dev-insecure" in self.AUDIT_HMAC_KEY or "CHANGE_ME" in self.AUDIT_HMAC_KEY:
                 raise ValueError("Production mode requires a strong non-default AUDIT_HMAC_KEY.")
+            if "COOKIE_SECURE" not in self.model_fields_set:
+                self.COOKIE_SECURE = True
+            self.DEBUG = False
         elif self.ENVIRONMENT == "development":
             if not is_postgres:
                 raise ValueError(
@@ -97,7 +105,13 @@ class Settings(BaseSettings):
         static_dir = (BASE_DIR / "app" / "static").resolve()
         if resolved == static_dir or static_dir in resolved.parents:
             raise ValueError("PRIVATE_STORAGE_DIR must never reside inside app/static.")
-        resolved.mkdir(parents=True, exist_ok=True)
+        try:
+            resolved.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise RuntimeError(
+                f"Private storage directory '{resolved}' is not writable. "
+                "Configure PRIVATE_STORAGE_DIR to a writable persistent path."
+            ) from exc
         return resolved
 
 

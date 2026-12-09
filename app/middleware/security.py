@@ -27,6 +27,11 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers.setdefault(
             "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
         )
+        proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+        if request.url.scheme == "https" or proto == "https":
+            response.headers.setdefault(
+                "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+            )
         # Allow Swagger UI assets on /docs and /redoc; enforce strict CSP on app pages.
         path = request.url.path
         if not (path.startswith("/docs") or path.startswith("/redoc") or path.startswith("/openapi.json")):

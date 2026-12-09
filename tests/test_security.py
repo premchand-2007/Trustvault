@@ -8,7 +8,7 @@ from alembic.config import Config
 from pydantic import ValidationError
 
 from app.config import Settings, get_settings
-from app.database import build_engine
+from app.database import build_engine, redact_database_url, verify_database_connection
 from tests.conftest import register_and_login
 
 
@@ -128,3 +128,43 @@ def test_all_html_pages_render_and_enforce_auth(make_client):
         assert 'class="tv-footer"' not in r.text
 
     assert c.get("/admin-dashboard").status_code == 403
+
+
+def test_render_production_hardening_and_redaction(make_client, monkeypatch):
+    # Production must refuse default localhost DATABASE_URL when DATABASE_URL is omitted.
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("COOKIE_SECURE", raising=False)
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            ENVIRONMENT="production",
+            SECRET_KEY="strong-prod-secret-key-not-default",
+            AUDIT_HMAC_KEY="strong-prod-hmac-key-not-default",
+        )
+
+    # Production auto-enables COOKIE_SECURE and forces DEBUG=False.
+    prod = Settings(
+        _env_file=None,
+        ENVIRONMENT="production",
+        DEBUG=True,
+        DATABASE_URL="postgres://trustvault_user:TopSecretPass!@dpg-123-a:5432/trustvault_db",
+        SECRET_KEY="strong-prod-secret-key-not-default",
+        AUDIT_HMAC_KEY="strong-prod-hmac-key-not-default",
+    )
+    assert prod.COOKIE_SECURE is True
+    assert prod.DEBUG is False
+    assert redact_database_url(prod.DATABASE_URL) == "postgresql+psycopg://***@dpg-123-a:5432/trustvault_db"
+    assert "TopSecretPass!" not in redact_database_url(prod.DATABASE_URL)
+
+    # Bad DB engine raises redacted RuntimeError without exposing password.
+    bad_engine = build_engine("postgresql+psycopg://baduser:VerySecretPW@127.0.0.1:1/nonexistent")
+    with pytest.raises(RuntimeError) as exc_info:
+        verify_database_connection(bad_engine)
+    assert "VerySecretPW" not in str(exc_info.value)
+    bad_engine.dispose()
+
+    # Reverse proxy HTTPS header triggers HSTS.
+    c = make_client()
+    r = c.get("/health", headers={"X-Forwarded-Proto": "https"})
+    assert r.status_code == 200
+    assert "strict-transport-security" in r.headers

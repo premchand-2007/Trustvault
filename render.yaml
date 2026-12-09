@@ -3,8 +3,7 @@ services:
     name: trustvault
     runtime: python
     plan: starter
-    buildCommand: pip install -r requirements.txt
-    preDeployCommand: alembic upgrade head
+    buildCommand: pip install -r requirements.txt && alembic upgrade head
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     disk:
@@ -14,6 +13,8 @@ services:
     envVars:
       - key: ENVIRONMENT
         value: production
+      - key: DEBUG
+        value: "false"
       - key: COOKIE_SECURE
         value: "true"
       - key: COOKIE_SAMESITE
