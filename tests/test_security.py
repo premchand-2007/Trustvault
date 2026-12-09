@@ -168,3 +168,22 @@ def test_render_production_hardening_and_redaction(make_client, monkeypatch):
     r = c.get("/health", headers={"X-Forwarded-Proto": "https"})
     assert r.status_code == 200
     assert "strict-transport-security" in r.headers
+
+    # Render mode forbids missing DATABASE_URL and localhost/127.0.0.1 DATABASE_URL.
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    get_settings.cache_clear()
+    with pytest.raises(ValidationError):
+        get_settings()
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:pass@localhost:5432/trustvault")
+    get_settings.cache_clear()
+    with pytest.raises(ValidationError):
+        get_settings()
+
+    monkeypatch.setenv("DATABASE_URL", "postgres://user:pass@dpg-internal-a:5432/trustvault")
+    get_settings.cache_clear()
+    assert get_settings().DATABASE_URL == "postgresql+psycopg://user:pass@dpg-internal-a:5432/trustvault"
+    monkeypatch.delenv("RENDER", raising=False)
+    get_settings.cache_clear()

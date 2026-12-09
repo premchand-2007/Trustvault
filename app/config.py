@@ -4,6 +4,7 @@ from functools import lru_cache
 import os
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -21,6 +22,8 @@ def _normalize_database_url(url: str) -> str:
         return "postgresql+psycopg://" + cleaned[len("postgresql://"):]
     if cleaned.startswith("postgresql+psycopg2://"):
         return "postgresql+psycopg://" + cleaned[len("postgresql+psycopg2://"):]
+    if cleaned.startswith("postgresql+psycopg3://"):
+        return "postgresql+psycopg://" + cleaned[len("postgresql+psycopg3://"):]
     return cleaned
 
 
@@ -64,17 +67,25 @@ class Settings(BaseSettings):
         """Enforce PostgreSQL outside isolated test runs and strong secrets in production."""
         is_postgres = self.DATABASE_URL.startswith("postgresql+psycopg://")
         is_sqlite = self.DATABASE_URL.startswith("sqlite")
+        on_render = bool(os.getenv("RENDER")) and self.ENVIRONMENT != "test"
 
-        if self.ENVIRONMENT == "production":
-            if "DATABASE_URL" not in self.model_fields_set:
+        if self.ENVIRONMENT == "production" or on_render:
+            if "DATABASE_URL" not in self.model_fields_set or not self.DATABASE_URL:
                 raise ValueError(
-                    "Production mode requires DATABASE_URL to be explicitly configured "
-                    "(default localhost database is prohibited)."
+                    "DATABASE_URL environment variable is required in production/Render "
+                    "(silent localhost fallback is disabled)."
                 )
             if not is_postgres:
                 raise ValueError(
-                    "Production mode requires a PostgreSQL DATABASE_URL (SQLite is prohibited)."
+                    "Production/Render mode requires a PostgreSQL DATABASE_URL (SQLite is prohibited)."
                 )
+            if on_render and (urlsplit(self.DATABASE_URL).hostname or "").lower() in {"localhost", "127.0.0.1", "::1"}:
+                raise ValueError(
+                    "Render deployment cannot use localhost/127.0.0.1 for DATABASE_URL. "
+                    "Set DATABASE_URL to your Render PostgreSQL Internal Database URL."
+                )
+
+        if self.ENVIRONMENT == "production":
             if "dev-insecure" in self.SECRET_KEY or "CHANGE_ME" in self.SECRET_KEY:
                 raise ValueError("Production mode requires a strong non-default SECRET_KEY.")
             if "dev-insecure" in self.AUDIT_HMAC_KEY or "CHANGE_ME" in self.AUDIT_HMAC_KEY:
@@ -117,5 +128,7 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    """Return cached application settings instance."""
+    """Return cached application settings instance without reading .env in production/Render."""
+    if os.getenv("ENVIRONMENT") == "production" or os.getenv("RENDER"):
+        return Settings(_env_file=None)
     return Settings()
