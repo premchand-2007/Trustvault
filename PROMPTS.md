@@ -1,12 +1,12 @@
-# TrustVault AI Development Log (`PROMPTS.md`)
+# DocuSafe AI Development Log (`PROMPTS.md`)
 
-This log documents genuine prompts, generated outputs, defects and security risks identified during review, concrete corrections made, verification tests, and actual Git commit references across TrustVault's development (`https://trustvault-1-88wt.onrender.com/`).
+This log documents genuine prompts, generated outputs, defects and security risks identified during review, concrete corrections made, verification tests, and actual Git commit references across DocuSafe's development (originally initialized as TrustVault; live deployment: `https://trustvault-1-88wt.onrender.com/`).
 
 ---
 
 ### Entry 1 — Project Architecture, Soft-Deletion & Audit Foreign Key Integrity
 - **Date:** 2026-12-07
-- **What I asked the AI/tool to do:** Design TrustVault's modular FastAPI + PostgreSQL + Alembic schema (`users`, `sessions`, `documents`, `document_permissions`, `audit_logs`) and private storage layout outside static files.
+- **What I asked the AI/tool to do:** Design DocuSafe's modular FastAPI + PostgreSQL + Alembic schema (`users`, `sessions`, `documents`, `document_permissions`, `audit_logs`) and private storage layout outside static files.
 - **What the AI/tool produced:** Initial SQLAlchemy models (`app/models/`) and Alembic migration (`migrations/versions/20261207_0001_initial_schema.py`) linking documents, permissions, sessions, and audit logs.
 - **What was incorrect, incomplete, or risky:**
   1. Naming an ORM column attribute `metadata` on `AuditLog` collides with SQLAlchemy's reserved `Base.metadata`.
@@ -73,7 +73,7 @@ This log documents genuine prompts, generated outputs, defects and security risk
 
 ### Entry 5 — Dark-Emerald Responsive UI, Mobile Table Cards & Authenticated Footer Removal
 - **Date:** 2026-12-08
-- **What I asked the AI/tool to do:** Redesign TrustVault's authenticated UI (`Dashboard`, `My Documents`, `Shared With Me`, `Upload`, `Manage Sharing`, `Manage Access`, `Audit Logs`, `Profile`, `Admin Dashboard`) in a consistent dark-green/emerald/gold theme, convert mobile tables into cards, remove the footer after login, and fix narrow mobile action buttons/headers.
+- **What I asked the AI/tool to do:** Redesign DocuSafe's authenticated UI (`Dashboard`, `My Documents`, `Shared With Me`, `Upload`, `Manage Sharing`, `Manage Access`, `Audit Logs`, `Profile`, `Admin Dashboard`) in a consistent dark-green/emerald/gold theme, convert mobile tables into cards, remove the footer after login, and fix narrow mobile action buttons/headers.
 - **What the AI/tool produced:** Updated `app/static/css/trustvault.css`, `app/static/js/pages.js`, `app/templates/base.html`, and authenticated templates with sticky desktop sidebar, compact `#tvMobileNav` offcanvas drawer, stacked `.tv-table` cards under `<= 768px`, and SVG telemetry bars on the dashboard.
 - **What was incorrect, incomplete, or risky:**
   - Initially `.tv-action-bar` inside `.tv-welcome-banner` and `.tv-page-intro` lacked `width: 100%` on mobile (`<= 600px`), causing buttons to shrink to intrinsic text width with empty space on the right, and Bootstrap utility classes `w-md-auto` / `w-sm-auto` were ineffective.

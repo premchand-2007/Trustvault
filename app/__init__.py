@@ -1,1 +1,1 @@
-"""TrustVault – Secure Document Sharing System."""
+"""DocuSafe – Secure Document Sharing & Management System."""

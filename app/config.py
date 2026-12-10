@@ -36,7 +36,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    APP_NAME: str = "TrustVault"
+    APP_NAME: str = "DocuSafe"
     ENVIRONMENT: Literal["development", "production", "test"] = "development"
     DEBUG: bool = False
 

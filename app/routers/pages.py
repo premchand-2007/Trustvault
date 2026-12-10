@@ -46,7 +46,7 @@ def landing_page(
         "landing.html",
         user=user,
         active_page="landing",
-        page_title="TrustVault — Secure Document Sharing",
+        page_title="DocuSafe — Secure Document Sharing & Management System",
     )
 
 
@@ -62,7 +62,7 @@ def register_page(
         "register.html",
         user=None,
         active_page="register",
-        page_title="Register — TrustVault",
+        page_title="Register — DocuSafe",
     )
 
 
@@ -78,7 +78,7 @@ def login_page(
         "login.html",
         user=None,
         active_page="login",
-        page_title="Login — TrustVault",
+        page_title="Login — DocuSafe",
     )
 
 
@@ -99,7 +99,7 @@ def dashboard_page(
     if isinstance(res, RedirectResponse):
         return res  # type: ignore[return-value]
     return _render_app_page(
-        request, "dashboard.html", user=res, active_page="dashboard", page_title="Dashboard — TrustVault"
+        request, "dashboard.html", user=res, active_page="dashboard", page_title="Dashboard — DocuSafe"
     )
 
 
@@ -116,7 +116,7 @@ def my_documents_page(
         "my_documents.html",
         user=res,
         active_page="my-documents",
-        page_title="My Documents — TrustVault",
+        page_title="My Documents — DocuSafe",
     )
 
 
@@ -133,7 +133,7 @@ def upload_page(
         "upload.html",
         user=res,
         active_page="upload",
-        page_title="Upload Document — TrustVault",
+        page_title="Upload Document — DocuSafe",
     )
 
 
@@ -150,7 +150,7 @@ def shared_with_me_page(
         "shared_with_me.html",
         user=res,
         active_page="shared-with-me",
-        page_title="Shared With Me — TrustVault",
+        page_title="Shared With Me — DocuSafe",
     )
 
 
@@ -167,7 +167,7 @@ def share_page(
         "share.html",
         user=res,
         active_page="share",
-        page_title="Share Document — TrustVault",
+        page_title="Share Document — DocuSafe",
     )
 
 
@@ -184,7 +184,7 @@ def manage_access_page(
         "manage_access.html",
         user=res,
         active_page="manage-access",
-        page_title="Manage Access — TrustVault",
+        page_title="Manage Access — DocuSafe",
     )
 
 
@@ -201,7 +201,7 @@ def audit_logs_page(
         "audit_logs.html",
         user=res,
         active_page="audit-logs",
-        page_title="Audit Logs — TrustVault",
+        page_title="Audit Logs — DocuSafe",
     )
 
 
@@ -218,7 +218,7 @@ def profile_page(
         "profile.html",
         user=res,
         active_page="profile",
-        page_title="Profile & Session Security — TrustVault",
+        page_title="Profile & Session Security — DocuSafe",
     )
 
 
@@ -240,5 +240,5 @@ def admin_dashboard_page(
         "admin_dashboard.html",
         user=res,
         active_page="admin-dashboard",
-        page_title="Admin Dashboard — TrustVault",
+        page_title="Admin Dashboard — DocuSafe",
     )

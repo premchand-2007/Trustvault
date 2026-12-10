@@ -1,4 +1,4 @@
-"""TrustVault FastAPI application entrypoint."""
+"""DocuSafe FastAPI application entrypoint."""
 
 import logging
 import os
@@ -40,7 +40,7 @@ async def lifespan(_app: FastAPI):
             settings.ENVIRONMENT,
         )
     logger.info(
-        "TrustVault starting in %s mode; db_dialect=%s; db=%s; private storage at %s",
+        "DocuSafe starting in %s mode; db_dialect=%s; db=%s; private storage at %s",
         settings.ENVIRONMENT,
         engine.dialect.name,
         redact_database_url(settings.DATABASE_URL),
@@ -50,13 +50,13 @@ async def lifespan(_app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    """Build and configure the TrustVault FastAPI application."""
+    """Build and configure the DocuSafe FastAPI application."""
     settings = get_settings()
 
     application = FastAPI(
-        title=f"{settings.APP_NAME} – Secure Document Sharing API",
+        title=f"{settings.APP_NAME} – Secure Document Sharing & Management System",
         version="1.0.0",
-        description="Zero-trust document sharing backend with immediate revocation and hash-chained audit logging.",
+        description="Zero-trust document sharing and management backend with immediate revocation and hash-chained audit logging.",
         debug=settings.DEBUG,
         lifespan=lifespan,
     )

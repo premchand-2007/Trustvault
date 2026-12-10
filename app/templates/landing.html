@@ -11,7 +11,7 @@
           <path d="M10 11V9.5C10 8.4 10.9 7.5 12 7.5C13.1 7.5 14 8.4 14 9.5V11" stroke="#D6B66A" stroke-width="1.6" stroke-linecap="round"/>
         </svg>
       </span>
-      <span class="tv-logo-text">TRUSTVAULT</span>
+      <span class="tv-logo-text">Docu<span class="tv-logo-accent">Safe</span></span>
     </a>
 
     <ul class="tv-nav-links">
@@ -56,9 +56,13 @@
 <section class="tv-hero" id="home">
   <div class="tv-hero-container">
     <div>
+      <div class="tv-hero-brand">
+        <span class="tv-logo-text tv-hero-brand-title">Docu<span class="tv-logo-accent">Safe</span></span>
+        <span class="tv-hero-brand-sub">Secure Document Sharing &amp; Management System</span>
+      </div>
       <span class="tv-eyebrow">
         <i data-lucide="shield-check" width="15" height="15"></i>
-        Zero-Trust Document Sharing Platform
+        Zero-Trust Document Sharing &amp; Management Platform
       </span>
       <h1 class="tv-hero-title">
         Your Documents.<br />
@@ -70,7 +74,7 @@
       </p>
       <div class="tv-hero-cta">
         <a href="{% if user %}/dashboard{% else %}/register{% endif %}" class="tv-btn tv-btn-primary tv-btn-lg">
-          <span>{% if user %}Open Vault Dashboard{% else %}Get Started{% endif %}</span>
+          <span>{% if user %}Open Dashboard{% else %}Get Started{% endif %}</span>
           <i data-lucide="arrow-right" width="18" height="18"></i>
         </a>
         <a href="#security" class="tv-btn tv-btn-ghost tv-btn-lg">
@@ -107,7 +111,7 @@
             <i data-lucide="shield-check" width="18" height="18" style="color: var(--tv-accent);"></i>
           </span>
           <div>
-            <div class="fw-bold small">TRUSTVAULT ENGINE</div>
+            <div class="fw-bold small" style="font-family: var(--tv-font-brand); font-weight: 800 !important; letter-spacing: -0.6px;">Docu<span class="tv-logo-accent">Safe</span> Engine</div>
             <div style="font-size: 0.72rem; color: var(--tv-text-secondary);">Live Enforcement Profile</div>
           </div>
         </div>
@@ -286,7 +290,7 @@
   <div class="tv-container">
     <div class="tv-section-head">
       <span class="tv-section-kicker">Workflow</span>
-      <h2 class="tv-section-title">How TrustVault Protects Every Share</h2>
+      <h2 class="tv-section-title">How DocuSafe Protects Every Share</h2>
       <p class="tv-section-desc">Four transparent steps from upload to verifiable audit accountability.</p>
     </div>
 

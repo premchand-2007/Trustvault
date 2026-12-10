@@ -1,4 +1,4 @@
-/* TrustVault Client Security & UI Helper (XSS-safe DOM manipulation + CSRF header injection) */
+/* DocuSafe Client Security & UI Helper (XSS-safe DOM manipulation + CSRF header injection) */
 
 (function () {
   "use strict";
@@ -314,7 +314,7 @@
     });
   });
 
-  window.TrustVault = {
+  window.DocuSafe = {
     refreshIcons,
     apiFetch,
     showToast,

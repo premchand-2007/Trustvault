@@ -1,13 +1,13 @@
 /* ==========================================================================
-   TRUSTVAULT DESIGN SYSTEM — Emerald Cybersecurity SaaS Theme
+   DOCUSAFE DESIGN SYSTEM — Emerald Cybersecurity SaaS Theme
    Palette: #0B120D / #111D14 / #18261B / #00D47A / #32F58A / #A5E66B / #14532D / #D6B66A
    Strictly ZERO blue/cyan/navy colors.
    ========================================================================== */
 
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
 
 :root {
-  /* Core TrustVault Emerald Palette */
+  /* Core DocuSafe Emerald Palette */
   --tv-bg-primary: #0B120D;
   --tv-bg-secondary: #111D14;
   --tv-bg-card: #18261B;
@@ -31,6 +31,7 @@
   --tv-space-card: clamp(1rem, 2.2vw, 1.75rem);
   --tv-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --tv-font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --tv-font-brand: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --tv-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --tv-radius-sm: 8px;
   --tv-radius-md: 14px;
@@ -280,18 +281,54 @@ code {
 }
 
 .tv-logo-text {
-  font-family: var(--tv-font-display);
+  font-family: var(--tv-font-brand);
   font-weight: 800;
-  font-size: clamp(0.95rem, 0.4vw + 0.88rem, 1.1rem);
-  letter-spacing: 0.08em;
-  color: var(--tv-text-main);
+  font-size: clamp(1.22rem, 0.45vw + 1.08rem, 1.48rem);
+  letter-spacing: -1.2px;
+  line-height: 1.08;
+  color: #F4F8F2;
+  white-space: nowrap;
+  transition: color 0.22s ease;
+}
+
+.tv-logo-accent {
+  color: var(--tv-accent);
+  transition: color 0.22s ease;
+}
+
+.tv-logo:hover .tv-logo-text,
+.tv-topbar-brand:hover .tv-logo-text {
+  color: #FFFFFF;
+}
+
+.tv-logo:hover .tv-logo-accent,
+.tv-topbar-brand:hover .tv-logo-accent {
+  color: var(--tv-accent-bright);
 }
 
 .tv-logo-sub {
-  font-size: 0.7rem;
-  color: var(--tv-accent-secondary);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: var(--tv-font-sans);
+  font-size: 0.73rem;
+  font-weight: 400;
+  color: var(--tv-text-secondary);
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.tv-sidebar .tv-logo-text {
+  font-size: 1.34rem;
+  letter-spacing: -1.0px;
+}
+
+.tv-topbar-brand {
+  display: none;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+  padding-right: 0.65rem;
+  margin-right: 0.15rem;
+  border-right: 1px solid var(--tv-border);
 }
 
 /* ==========================================================================
@@ -483,6 +520,27 @@ code {
 
 .tv-hero-container > * {
   min-width: 0;
+}
+
+.tv-hero-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.tv-hero-brand-title {
+  font-size: clamp(1.55rem, 1.2vw + 1.15rem, 1.95rem);
+  letter-spacing: -1.2px;
+}
+
+.tv-hero-brand-sub {
+  font-family: var(--tv-font-sans);
+  font-size: clamp(0.82rem, 0.25vw + 0.76rem, 0.92rem);
+  font-weight: 400;
+  color: var(--tv-text-secondary);
+  letter-spacing: 0.01em;
 }
 
 .tv-eyebrow {
@@ -1024,9 +1082,9 @@ code {
 }
 
 .tv-footer-tagline {
-  color: var(--tv-accent-bright);
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  color: var(--tv-accent);
+  font-weight: 500;
+  letter-spacing: 0.015em;
 }
 
 /* ==========================================================================
@@ -1988,6 +2046,17 @@ code {
 
 /* Tablets (601px–1024px) */
 @media (max-width: 1024px) {
+  .tv-logo-text {
+    font-size: 1.24rem;
+    letter-spacing: -0.95px;
+  }
+  .tv-topbar-brand {
+    display: inline-flex;
+  }
+  .tv-topbar-brand .tv-logo-text {
+    font-size: 1.14rem;
+    letter-spacing: -0.8px;
+  }
   .tv-nav-links,
   .tv-nav-actions {
     display: none;
@@ -2163,6 +2232,36 @@ code {
 
 /* Large Phones (<= 600px) */
 @media (max-width: 600px) {
+  .tv-logo {
+    gap: 0.55rem;
+  }
+  .tv-logo-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  .tv-logo-text {
+    font-size: 1.14rem;
+    letter-spacing: -0.75px;
+  }
+  .tv-topbar-brand {
+    padding-right: 0.5rem;
+  }
+  .tv-topbar-brand .tv-logo-text {
+    font-size: 1.05rem;
+    letter-spacing: -0.65px;
+  }
+  .tv-hero-brand {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .tv-hero-brand-title {
+    font-size: 1.38rem;
+    letter-spacing: -0.9px;
+  }
+  .tv-logo-sub {
+    font-size: 0.68rem;
+  }
   .tv-content {
     width: 100%;
     max-width: 100%;

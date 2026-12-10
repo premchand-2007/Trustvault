@@ -1,6 +1,6 @@
-# TrustVault Security Threat Model (`THREATS.md`)
+# DocuSafe Security Threat Model (`THREATS.md`)
 
-This threat model analyzes TrustVault (`https://trustvault-1-88wt.onrender.com/`) against all five security guarantees (**G1–G5**) using verified server-side controls, actual source functions, automated test mappings, and explicit residual limitations.
+This threat model analyzes **DocuSafe – Secure Document Sharing & Management System** (`https://trustvault-1-88wt.onrender.com/`) against all five security guarantees (**G1–G5**) using verified server-side controls, actual source functions, automated test mappings, and explicit residual limitations.
 
 ---
 
@@ -10,7 +10,7 @@ This threat model analyzes TrustVault (`https://trustvault-1-88wt.onrender.com/`
 - **Actual server-side protection:** Every document endpoint authenticates the caller via `get_current_user` and executes `authorize_document_access()` against PostgreSQL, confirming `document.owner_id == user.id` or an active, non-revoked `DocumentPermission`. Denied attempts write an `ACCESS_DENIED` audit log and return HTTP `403`. In `/audit/my-activity`, `serialize_audit_entries()` masks restricted filenames as `"[Restricted Document]"`.
 - **Relevant source file/function:** `app/services/authorization.py` (`authorize_document_access`), `app/routers/documents.py` (`get_document_details`, `view_document`, `download_document`), `app/routers/audit.py` (`serialize_audit_entries`).
 - **Test that verifies the protection:** `tests/test_permissions.py::test_g1_no_unauthorised_access_or_idor`, `tests/test_permissions.py::test_g1_denied_audit_does_not_leak_private_filename`.
-- **Remaining limitations:** Once an authorized user legitimately reads content, TrustVault cannot prevent external screenshots or copying outside the server.
+- **Remaining limitations:** Once an authorized user legitimately reads content, DocuSafe cannot prevent external screenshots or copying outside the server.
 
 ## 2. Guessing or Changing Document IDs
 - **Attacker's objective:** Discover valid documents by incrementing integers or substituting UUIDs in URLs.
@@ -71,7 +71,7 @@ This threat model analyzes TrustVault (`https://trustvault-1-88wt.onrender.com/`
 ## 9. Revoked Users Reusing Old Share Links
 - **Attacker's objective:** Continue accessing a previously shared document after the owner revokes permission.
 - **Attack method:** Replaying bookmarked `/documents/{id}`, `/documents/{id}/view`, or `/documents/{id}/download` URLs immediately after revocation.
-- **Actual server-side protection:** TrustVault issues zero pre-signed or bearer share tokens and maintains zero authorization cache. `revoke_permission()` updates `is_active=False` and `revoked_at=UTC now` inside the same database transaction as `DOCUMENT_REVOKE`. Every future server request re-queries PostgreSQL (`is_active == True AND revoked_at IS NULL`) and immediately returns HTTP `403`.
+- **Actual server-side protection:** DocuSafe issues zero pre-signed or bearer share tokens and maintains zero authorization cache. `revoke_permission()` updates `is_active=False` and `revoked_at=UTC now` inside the same database transaction as `DOCUMENT_REVOKE`. Every future server request re-queries PostgreSQL (`is_active == True AND revoked_at IS NULL`) and immediately returns HTTP `403`.
 - **Relevant source file/function:** `app/services/sharing_service.py` (`revoke_permission`), `app/services/authorization.py` (`authorize_document_access`).
 - **Test that verifies the protection:** `tests/test_revocation.py::test_g2_immediate_revocation_takes_effect_on_next_request`, `tests/test_postgres_integration.py::test_postgres_end_to_end_security_guarantees_g1_to_g5`.
 - **Remaining limitations:** Revocation blocks all subsequent **server-mediated** access; copies already downloaded or saved locally by a recipient prior to revocation cannot be remotely erased.

@@ -1,4 +1,4 @@
-/* TrustVault Page Controllers */
+/* DocuSafe Page Controllers */
 
 (function () {
   "use strict";
@@ -16,7 +16,7 @@
     createDocChip,
     confirmAction,
     openSecureViewer,
-  } = window.TrustVault;
+  } = window.DocuSafe;
 
   function showFormAlert(elId, message, type = "danger") {
     const el = document.getElementById(elId);
@@ -145,7 +145,7 @@
           "Requires at least 10 characters with uppercase, lowercase, and a digit.",
           "Weak — add uppercase, lowercase, digits, and length (10+).",
           "Fair — closer; verify all complexity requirements are met.",
-          "Good — meets TrustVault security policy.",
+          "Good — meets DocuSafe security policy.",
           "Strong — high-entropy Argon2id-ready password.",
         ];
         bars.forEach((bar, idx) => {
@@ -214,7 +214,7 @@
         showFormAlert("login-alert", err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Sign In to TrustVault";
+        btn.textContent = "Sign In to DocuSafe";
       }
     });
   }

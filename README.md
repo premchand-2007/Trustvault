@@ -1,16 +1,40 @@
-# TrustVault — Secure Document Sharing System
+# DocuSafe – Secure Document Sharing & Management System
 
-TrustVault is a full-stack, security-first document sharing web application built with **FastAPI**, **PostgreSQL**, **SQLAlchemy**, **Alembic**, **Argon2id**, and **Bootstrap 5**. Every file operation is protected by server-side authentication, session-bound CSRF validation, database-backed authorization, private storage isolation, and an append-only SHA-256 hash-chained audit trail.
+**Your Documents. Your Control. Your Security.**
+
+DocuSafe is a full-stack, security-first document sharing and management platform built with **FastAPI**, **PostgreSQL**, **SQLAlchemy**, **Alembic**, **Argon2id**, and **Bootstrap 5**. Every file operation is protected by server-side authentication, session-bound CSRF validation, database-backed authorization, private storage isolation, and an append-only SHA-256 hash-chained audit trail.
 
 ## Live Demo
 
 - **Production Application (Render):** [https://trustvault-1-88wt.onrender.com/](https://trustvault-1-88wt.onrender.com/)
 - **Health Check:** [https://trustvault-1-88wt.onrender.com/health](https://trustvault-1-88wt.onrender.com/health)
 - **API Documentation (Swagger):** [https://trustvault-1-88wt.onrender.com/docs](https://trustvault-1-88wt.onrender.com/docs)
+- **GitHub Repository:** [https://github.com/premchand-2007/Trustvault](https://github.com/premchand-2007/Trustvault)
 
 ---
 
-## Security Guarantees (G1–G5)
+## Core Features
+
+- **Zero-Trust Document Storage:** Uploaded files pass extension allowlist, size limit, filename sanitization, and magic-signature checks, then persist outside public static roots under unguessable UUID `.bin` keys.
+- **Controlled Recipient Sharing:** Files remain private by default. Document owners search registered recipients by email and grant per-user `VIEW` or `DOWNLOAD` permissions.
+- **Strict Permission Separation:** `VIEW` recipients read inside a sandboxed inline viewer while server routes reject direct downloads (`HTTP 403`). `DOWNLOAD` recipients may both preview and download originals.
+- **Immediate Revocation:** Revoking access updates PostgreSQL immediately with row locking and zero permission caching, blocking the recipient's very next server request.
+- **Tamper-Evident Audit Trail:** Security-sensitive actions and denied access attempts append atomically to a SHA-256 hash chain guarded by SQLAlchemy listeners, PostgreSQL triggers, and HMAC checkpoints.
+- **Responsive Emerald Security UI:** Consistent dark-emerald interface across desktop sidebars and mobile navigation drawers with client-side XSS-safe DOM rendering.
+
+---
+
+## Technology Stack
+
+- **Backend:** Python, FastAPI, Uvicorn, Pydantic v2, Jinja2
+- **Database & Migrations:** PostgreSQL 16, SQLAlchemy 2, Alembic, Psycopg 3
+- **Security:** Argon2id password hashing (`argon2-cffi`), SHA-256 server-side session tokens (`HttpOnly`, `SameSite=Lax`, production `Secure`), session-bound CSRF tokens, strict CSP headers
+- **Frontend:** HTML5, Bootstrap 5.3, Lucide Icons, custom responsive CSS & vanilla JavaScript
+- **Testing:** Pytest (`32` automated security, integration, and deployment tests)
+
+---
+
+## Security Architecture (G1–G5)
 
 | Guarantee | Implementation Summary |
 |---|---|
@@ -51,7 +75,7 @@ trustvault/
 
 ---
 
-## Local Setup (PostgreSQL + Virtual Environment)
+## Installation & Run Instructions (PostgreSQL + Virtual Environment)
 
 ### 1. Create Virtual Environment & Install Dependencies
 ```powershell
@@ -71,9 +95,9 @@ Generate random keys:
 ```
 
 ### 3. Safe PostgreSQL Migration Procedure
-TrustVault enforces PostgreSQL in both `development` and `production` (`SQLite` is restricted to `ENVIRONMENT=test`).
+DocuSafe enforces PostgreSQL in both `development` and `production` (`SQLite` is restricted to `ENVIRONMENT=test`).
 
-1. Ensure PostgreSQL is running and create the target database (e.g. `trustvault`).
+1. Ensure PostgreSQL is running and create the target database (default configured DB name: `trustvault`).
 2. Set `DATABASE_URL` in `.env` (for example `postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/trustvault`).
 3. Verify Alembic resolves `PostgresqlImpl` and inspect the SQL before applying:
    ```powershell
@@ -81,7 +105,7 @@ TrustVault enforces PostgreSQL in both `development` and `production` (`SQLite` 
    ```
 4. Back up an existing database before upgrading (`pg_dump` in PostgreSQL):
    ```powershell
-   pg_dump -Fc -f trustvault_pre_migration.dump "$env:DATABASE_URL"
+   pg_dump -Fc -f docusafe_pre_migration.dump "$env:DATABASE_URL"
    ```
 5. Apply migrations online inside a transaction:
    ```powershell
@@ -119,8 +143,6 @@ The Pytest suite tests G1–G5, CSRF, brute-force protection, expired sessions, 
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Expected output: `32 passed`.
-
 ---
 
 ## Deployment Guide (Render)
@@ -133,6 +155,7 @@ Live production URL: **[https://trustvault-1-88wt.onrender.com/](https://trustva
    - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
    - **Health Check Path:** `/health`
 3. Configure these **Environment Variables** in Render (available at both Build and Runtime):
+   - `APP_NAME=DocuSafe`
    - `ENVIRONMENT=production`
    - `DATABASE_URL` = your Render PostgreSQL **Internal Database URL**
    - `SECRET_KEY` = random 64+ char secret
@@ -141,5 +164,5 @@ Live production URL: **[https://trustvault-1-88wt.onrender.com/](https://trustva
    - `COOKIE_SAMESITE=lax`
    - `DEBUG=false`
    - `PRIVATE_STORAGE_DIR=/var/data/trustvault_private` *(with a Render Persistent Disk mounted at `/var/data/trustvault_private`)* or `./private_storage` *(if running on a plan without a persistent disk)*.
-4. Verify `GET https://trustvault-1-88wt.onrender.com/health` returns `{"status":"ok","service":"TrustVault","database":"postgresql"}`.
+4. Verify `GET https://trustvault-1-88wt.onrender.com/health` returns `{"status":"ok","service":"DocuSafe","database":"postgresql"}`.
 5. To bootstrap an initial `ADMIN` account without relying on Render Shell, run `python scripts/create_admin.py` once locally against the PostgreSQL External Database URL with `ADMIN_EMAIL` and `ADMIN_PASSWORD` set in your local environment.
