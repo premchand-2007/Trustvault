@@ -157,7 +157,7 @@ def test_render_production_hardening_and_redaction(make_client, monkeypatch):
     assert "TopSecretPass!" not in redact_database_url(prod.DATABASE_URL)
 
     # Bad DB engine raises redacted RuntimeError without exposing password.
-    bad_engine = build_engine("postgresql+psycopg://baduser:VerySecretPW@127.0.0.1:1/nonexistent")
+    bad_engine = build_engine("postgresql+psycopg://baduser:VerySecretPW@127.0.0.1:1/nonexistent?connect_timeout=2")
     with pytest.raises(RuntimeError) as exc_info:
         verify_database_connection(bad_engine)
     assert "VerySecretPW" not in str(exc_info.value)
