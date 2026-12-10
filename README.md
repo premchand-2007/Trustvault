@@ -9,7 +9,7 @@ DocuSafe is a full-stack, security-first document sharing and management platfor
 - **Production Application (Render):** [https://trustvault-1-88wt.onrender.com/](https://trustvault-1-88wt.onrender.com/)
 - **Health Check:** [https://trustvault-1-88wt.onrender.com/health](https://trustvault-1-88wt.onrender.com/health)
 - **API Documentation (Swagger):** [https://trustvault-1-88wt.onrender.com/docs](https://trustvault-1-88wt.onrender.com/docs)
-- **GitHub Repository:** [https://github.com/premchand-2007/Trustvault](https://github.com/premchand-2007/Trustvault)
+- **GitHub Repository:** [https://github.com/premchand-2007/docusafe](https://github.com/premchand-2007/docusafe)
 
 ---
 

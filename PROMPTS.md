@@ -15,7 +15,7 @@ This log documents genuine prompts, generated outputs, defects and security risk
   - Mapped the SQLAlchemy Python attribute `event_metadata` to the database column `"metadata"` (`app/models/audit.py`).
   - Implemented soft deletion (`is_deleted=True`, `deleted_at=UTC now`) on `documents` paired with physical file removal (`delete_private_file`) and automatic revocation of active shares in `app/services/document_service.py`, keeping `audit_logs.document_id` FK (`ON DELETE RESTRICT`) intact without mutating audit digests.
 - **Relevant test or verification:** `tests/test_documents.py::test_document_deletion_removes_file_and_returns_404_afterward` and `tests/test_audit.py::test_g5_audit_records_all_events_and_validates_chain` (both passed).
-- **Actual Git commit link:** https://github.com/premchand-2007/Trustvault/commit/300af96e2e6eddc64748b556e1b5779ddbe8529b
+- **Actual Git commit link:** https://github.com/premchand-2007/docusafe/commit/300af96e2e6eddc64748b556e1b5779ddbe8529b
 
 ---
 
@@ -34,7 +34,7 @@ This log documents genuine prompts, generated outputs, defects and security risk
   - Added `record_audit_and_commit()` for security denials (`ACCESS_DENIED`, `LOGIN_FAILURE`) while keeping business state changes atomic with `record_audit()`.
   - Installed SQLAlchemy `before_update`, `before_delete`, and `do_orm_execute` listeners (`app/models/audit.py`) plus the PostgreSQL `trg_audit_logs_immutable` trigger (`migrations/versions/20261207_0001_initial_schema.py`) and HMAC checkpoint helpers (`verify_audit_checkpoint`).
 - **Relevant test or verification:** `tests/test_audit.py::test_g5_orm_prevents_application_level_audit_mutation`, `tests/test_audit.py::test_g5_tamper_detection_catches_modification_and_deletion`, `tests/test_audit.py::test_database_transaction_failure_rolls_back_business_state`, `tests/test_revocation.py::test_concurrent_revocation_and_access_leaves_valid_audit_chain`, and `tests/test_postgres_integration.py::test_postgres_audit_trigger_blocks_mutation_and_detects_tampering` (all passed).
-- **Actual Git commit link:** https://github.com/premchand-2007/Trustvault/commit/300af96e2e6eddc64748b556e1b5779ddbe8529b
+- **Actual Git commit link:** https://github.com/premchand-2007/docusafe/commit/300af96e2e6eddc64748b556e1b5779ddbe8529b
 
 ---
 
@@ -49,7 +49,7 @@ This log documents genuine prompts, generated outputs, defects and security risk
   - Kept all JavaScript in external static modules (`app/static/js/app.js` and `app/static/js/pages.js`), used `textContent` and `createElement` instead of `innerHTML`, and preserved strict CSP (`script-src 'self' https://cdn.jsdelivr.net`; `object-src 'none'`).
   - Updated `create_admin_and_login` (`tests/conftest.py`) and `.env.example` to `admin@example.com`, and added `path_separator = os` to `alembic.ini`.
 - **Relevant test or verification:** `tests/test_security.py::test_security_headers_and_health_endpoint` and `tests/test_security.py::test_all_html_pages_render_and_enforce_auth` (`21 passed` in initial suite run).
-- **Actual Git commit link:** https://github.com/premchand-2007/Trustvault/commit/300af96e2e6eddc64748b556e1b5779ddbe8529b
+- **Actual Git commit link:** https://github.com/premchand-2007/docusafe/commit/300af96e2e6eddc64748b556e1b5779ddbe8529b
 
 ---
 
@@ -67,7 +67,7 @@ This log documents genuine prompts, generated outputs, defects and security risk
   - Added `update_permission_level()` (`app/services/sharing_service.py`) gated strictly behind `authorize_document_access(..., required_action="MANAGE")` and CSRF verification.
   - Added regression coverage for filename redaction, self-escalation blocking, request-body tampering, exact-once audit counting, forged inserts, and HMAC tail-truncation checks.
 - **Relevant test or verification:** `tests/test_permissions.py::test_g1_denied_audit_does_not_leak_private_filename`, `tests/test_permissions.py::test_g3_owner_can_modify_permission_and_recipient_cannot_escalate`, `tests/test_permissions.py::test_g4_request_body_manipulation_rejected`, and `tests/test_audit.py::test_g5_exact_once_reordering_forged_insert_and_tail_truncation` (all passed).
-- **Actual Git commit link:** https://github.com/premchand-2007/Trustvault/commit/f919ca4607f8b18eee22dd744e5f5a69f3c7846d
+- **Actual Git commit link:** https://github.com/premchand-2007/docusafe/commit/f919ca4607f8b18eee22dd744e5f5a69f3c7846d
 
 ---
 
@@ -80,7 +80,7 @@ This log documents genuine prompts, generated outputs, defects and security risk
 - **What I changed or did instead:**
   - Set `width: 100%` on `.tv-action-bar` and `padding: 16px` on `.tv-content` at `<= 600px`, stacked `.tv-topbar` cleanly into two non-overlapping rows on phones, replaced invalid Bootstrap classes in `manage_access.html` and `profile.html` with `d-grid d-md-flex` / `d-grid d-sm-inline-block`, and removed footer rendering from all authenticated pages.
 - **Relevant test or verification:** Headless Chrome CDP checks verified zero horizontal overflow across 15 viewports (`320px` through `1920px`), `tests/test_security.py::test_all_html_pages_render_and_enforce_auth` confirmed no `.tv-footer` renders after login (`30 passed`).
-- **Actual Git commit link:** https://github.com/premchand-2007/Trustvault/commit/2b5be100c9c1c5d75315ee8180285695115e312d
+- **Actual Git commit link:** https://github.com/premchand-2007/docusafe/commit/2b5be100c9c1c5d75315ee8180285695115e312d
 
 ---
 
@@ -94,7 +94,7 @@ This log documents genuine prompts, generated outputs, defects and security risk
   - Narrowed `verify_password()` to catch only `(VerifyMismatchError, InvalidHashError)` for `False` (`401`), letting internal `HashingError` / `SQLAlchemyError` failures roll back safely, log full server-side tracebacks (zero passwords, tokens, or DB URIs), and return sanitized HTTP `500` responses.
   - Added stage-by-stage logging (`rate_limit`, `user_lookup`, `password_verify`, `session_create`, `audit_commit_ok`) and a Render startup warning if `ENVIRONMENT` is still `"development"`.
 - **Relevant test or verification:** `tests/test_auth.py::test_login_validation_malformed_hash_and_db_failure_do_not_leak` (verified `422`, `401`, `200` + `/dashboard`, `500` on `HashingError`, and `500` on sanitized DB error; `32 passed`).
-- **Actual Git commit link:** https://github.com/premchand-2007/Trustvault/commit/b2d925dbbab5cfecdeb02ee1c56bf76bd999545d
+- **Actual Git commit link:** https://github.com/premchand-2007/docusafe/commit/b2d925dbbab5cfecdeb02ee1c56bf76bd999545d
 
 ---
 
@@ -108,4 +108,4 @@ This log documents genuine prompts, generated outputs, defects and security risk
   - Updated `get_settings()` in `app/config.py` to skip `.env` (`_env_file=None`) in `production`/`RENDER` and reject missing, SQLite, or `localhost`/`127.0.0.1`/`::1` `DATABASE_URL` values immediately when `RENDER` is set (`ENVIRONMENT != "test"`).
   - Updated `migrations/env.py` to call `get_settings.cache_clear()`, normalize `postgres://` / `postgresql://` / `postgresql+psycopg2://` / `postgresql+psycopg3://` via the exact same `Settings` resolver, log redacted hosts via `redact_database_url()`, and wrap `SQLAlchemyError` with clear diagnostics.
 - **Relevant test or verification:** `alembic upgrade head` against local PostgreSQL `trustvault_test` and `tests/test_security.py::test_render_production_hardening_and_redaction` (`32 passed`).
-- **Actual Git commit link:** https://github.com/premchand-2007/Trustvault/commit/46f55f172e30d6b09a5fac861fa6881adc6aa8bc
+- **Actual Git commit link:** https://github.com/premchand-2007/docusafe/commit/46f55f172e30d6b09a5fac861fa6881adc6aa8bc
